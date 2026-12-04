@@ -481,7 +481,8 @@ function updateWhales(timestamp) {
         if (Math.random() < 0.0022 && state.dashTimer === 0) {
           w.hoverTimer = 70 + Math.floor(Math.random() * 90);
         }
-        w.x += w.dir * w.speed * speedMultiplier + sepX;
+        const boost = w.boost > 0 ? (w.boost--, 2.8) : 1;
+        w.x += w.dir * w.speed * speedMultiplier * boost + sepX;
       }
 
       w.baseY = Math.max(24, Math.min(maxY - w.height, w.baseY + sepY));
@@ -538,6 +539,7 @@ function createRipple(x, y) {
 }
 
 function spawnHeart(x, y) {
+  if (effectsLayer.childElementCount > 60) return; // batas partikel (hemat HP)
   const heart = document.createElement('div');
   heart.className = 'heart-particle';
   heart.textContent = '♥';
@@ -548,6 +550,7 @@ function spawnHeart(x, y) {
 }
 
 function spawnPellet(x, y) {
+  sfx.splash();
   const el = document.createElement('div');
   el.className = 'pellet';
   el.style.left = `${x}px`;
@@ -595,6 +598,7 @@ function eatPellet(whale, pellet) {
   whale.inner.classList.add('eating');
 
   spawnHeart(pellet.x, pellet.y - 10);
+  sfx.eat();
 
   state.pelletCount += 1;
   if (pelletCountEl) pelletCountEl.textContent = state.pelletCount;
@@ -624,16 +628,23 @@ tank.addEventListener('pointerdown', (e) => {
 /* =========================================================
    5. INTERAKSI HOSHINO (HEADPAT & AUTO-SLEEP 10 DETIK)
    ========================================================= */
+function swapHoshinoSprite(src) {
+  if (hoshinoSprite.getAttribute('src') === src) return;
+  hoshinoSprite.classList.remove('expr-swap');
+  void hoshinoSprite.offsetWidth;
+  hoshinoSprite.src = src;
+  hoshinoSprite.classList.add('expr-swap');
+}
+
 function setHoshinoExpression(stateName, revertAfterMs = 0) {
   if (!hoshinoSprite) return;
   clearTimeout(state.expressionTimer);
-  hoshinoSprite.src = HOSHINO_SPRITES[stateName] || HOSHINO_SPRITES.idle;
+  swapHoshinoSprite(HOSHINO_SPRITES[stateName] || HOSHINO_SPRITES.idle);
+  if (stateName === 'uhe') sfx.uhe();
 
   if (revertAfterMs > 0) {
     state.expressionTimer = setTimeout(() => {
-      if (!state.isSleeping) {
-        hoshinoSprite.src = HOSHINO_SPRITES.idle;
-      }
+      if (!state.isSleeping) swapHoshinoSprite(HOSHINO_SPRITES.idle);
     }, revertAfterMs);
   }
 }
@@ -648,6 +659,7 @@ function showSpeech(text, durationMs = 3600) {
     speechBubble.textContent = text;
   }
   speechBubble.classList.remove('hidden');
+  sfx.blip();
 
   state.speechTimer = setTimeout(() => {
     speechBubble.classList.add('hidden');
@@ -688,6 +700,7 @@ if (hoshinoDock) {
     state.headpatCount += 1;
     if (headpatCountEl) headpatCountEl.textContent = state.headpatCount;
     saveState();
+    sfx.pat();
 
     const randomExpr = Math.random() > 0.35 ? 'happy' : 'uhe';
     const randomQuote = HOSHINO_QUOTES[Math.floor(Math.random() * HOSHINO_QUOTES.length)];
@@ -726,6 +739,7 @@ function loadState() {
 
 if (btnTapGlass) {
   btnTapGlass.addEventListener('click', () => {
+    sfx.tap();
     if (aquariumFrame) {
       aquariumFrame.classList.remove('shake');
       void aquariumFrame.offsetWidth;
@@ -764,6 +778,7 @@ if (btnSummonGiant) {
 const BUBBLE_VENTS = [14, 38, 64, 86];
 
 function spawnMicroBubbleStream() {
+  if (document.hidden) return;
   if (!bubblesLayer) return;
   const ventX = BUBBLE_VENTS[Math.floor(Math.random() * BUBBLE_VENTS.length)];
   const bubble = document.createElement('div');
@@ -777,11 +792,12 @@ function spawnMicroBubbleStream() {
 
   bubblesLayer.appendChild(bubble);
   bubble.addEventListener('animationend', () => bubble.remove());
+  if (Math.random() < 0.12) sfx.bubble(0.015);
 }
 
 function initMarineSnow() {
   if (!bubblesLayer) return;
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < (IS_MOBILE ? 10 : 18); i++) {
     const speck = document.createElement('div');
     speck.className = 'marine-snow';
     speck.style.left = `${Math.random() * 96}%`;
@@ -795,9 +811,362 @@ function gameLoop(timestamp) {
   updateGiantSilhouette();
   updateWhales(timestamp);
   updatePellets();
+  updateParallax();
   requestAnimationFrame(gameLoop);
 }
 
+/* =========================================================
+   7. AUDIO SINTETIS (WEB AUDIO API) + SLOT BGM LOKAL
+   ========================================================= */
+// Sementara hanya BGM. Voice (headpat, uhe, dll.) nanti ditambahkan di sini.
+const LOCAL_AUDIO = {
+  bgm: './assets/audio/bgm.mp3',
+};
+const localFiles = {};
+Object.entries(LOCAL_AUDIO).forEach(([key, src]) => {
+  const a = new Audio(src);
+  a.preload = 'auto';
+  a.addEventListener('canplaythrough', () => { localFiles[key] = a; }, { once: true });
+  a.addEventListener('error', () => { localFiles[key] = false; }, { once: true });
+  a.load();
+});
+
+const sfx = (() => {
+  let ctx = null, master = null, noiseBuf = null, bgmStarted = false;
+  let bgmFilter = null, bgmGain = null, padOscs = [], wasSleeping = false, step = 0;
+  let muted = localStorage.getItem('abydos_muted') === '1';
+
+  // Fmaj7 -> Em7 -> Dm7 -> Cmaj7: turun pelan, terasa mengantuk
+  const CHORDS = [
+    [174.61, 220.0, 261.63, 329.63],
+    [164.81, 196.0, 246.94, 293.66],
+    [146.83, 174.61, 220.0, 261.63],
+    [130.81, 164.81, 196.0, 246.94],
+  ];
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.8;
+    master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  function tone(freq, dur, { type = 'sine', vol = 0.06, slideTo = 0, delay = 0 } = {}) {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  function noise(dur, freq, vol, type = 'bandpass') {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    src.buffer = noiseBuf;
+    f.type = type;
+    f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + dur);
+  }
+
+  // Lonceng music-box: nada dasar + partial tinggi yang cepat hilang
+  function bell(freq, vol = 0.03, delay = 0) {
+    tone(freq, 2.2, { vol, delay });
+    tone(freq * 2.76, 0.7, { vol: vol * 0.3, delay });
+  }
+
+  function voice(key) {
+    const a = localFiles[key];
+    if (!a || muted) return false;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+    return true;
+  }
+
+  // Mood mengikuti state.isSleeping: tidur = musik meredam, bangun = cerah lagi
+  function setMood(sleeping) {
+    const t = ctx.currentTime;
+    if (bgmFilter) {
+      bgmFilter.frequency.setTargetAtTime(sleeping ? 320 : 900, t, 1.2);
+      bgmGain.gain.setTargetAtTime(sleeping ? 0.028 : 0.045, t, 1.2);
+    }
+    if (localFiles.bgm) localFiles.bgm.volume = sleeping ? 0.15 : 0.35;
+    if (sleeping !== wasSleeping) {
+      wasSleeping = sleeping;
+      if (sleeping) [392, 329.63, 261.63].forEach((f, i) => bell(f, 0.03, i * 0.5)); // lullaby turun
+      else { bell(659.25, 0.035); bell(783.99, 0.03, 0.18); }                         // chime bangun
+    }
+  }
+
+  function tick() {
+    if (!ctx || document.hidden) return;
+    const sleeping = state.isSleeping;
+    setMood(sleeping);
+    if (!localFiles.bgm) {
+      const chord = CHORDS[Math.floor(step / 4) % CHORDS.length];
+      if (step % 4 === 0) {
+        padOscs.forEach((o, i) => o.frequency.setTargetAtTime(chord[i], ctx.currentTime, 0.7));
+      }
+      if (!sleeping && (step % 4 === 0 || step % 4 === 2 || Math.random() < 0.25)) {
+        bell(chord[Math.floor(Math.random() * 4)] * 2, 0.022);
+      }
+    }
+    step++;
+  }
+
+  function startBgm() {
+    if (localFiles.bgm) {
+      const a = localFiles.bgm;
+      a.loop = true; a.volume = 0.35; a.muted = muted;
+      a.play().catch(() => {});
+    } else {
+      bgmFilter = ctx.createBiquadFilter();
+      bgmFilter.type = 'lowpass';
+      bgmFilter.frequency.value = 900;
+      bgmGain = ctx.createGain();
+      bgmGain.gain.value = 0.045;
+      bgmFilter.connect(bgmGain).connect(master);
+
+      // "Tape wobble" halus supaya terasa lo-fi
+      const wob = ctx.createOscillator();
+      const wobG = ctx.createGain();
+      wob.frequency.value = 0.35;
+      wobG.gain.value = 6;
+      wob.connect(wobG);
+      wob.start();
+
+      padOscs = CHORDS[0].map((f) => {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        wobG.connect(o.detune);
+        o.connect(bgmFilter);
+        o.start();
+        return o;
+      });
+    }
+    setInterval(tick, 1500);
+  }
+
+  return {
+    unlock() {
+      if (!ensure()) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!bgmStarted) { bgmStarted = true; startBgm(); }
+    },
+    suspend(flag) {
+      const b = localFiles.bgm;
+      if (b && bgmStarted) { if (flag) b.pause(); else if (!muted) b.play().catch(() => {}); }
+      if (!ctx) return;
+      if (flag) ctx.suspend(); else if (!muted) ctx.resume();
+    },
+    toggle() {
+      muted = !muted;
+      localStorage.setItem('abydos_muted', muted ? '1' : '0');
+      if (localFiles.bgm) localFiles.bgm.muted = muted;
+      if (!muted) this.unlock();
+      if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.08);
+    },
+    isMuted: () => muted,
+    bubble(vol = 0.04) {
+      const f = 380 + Math.random() * 520;
+      tone(f, 0.12, { vol, slideTo: f * 1.7 });
+    },
+    splash() { noise(0.22, 1400, 0.07); tone(520, 0.1, { vol: 0.03, slideTo: 880 }); },
+    eat() { this.bubble(0.05); tone(700, 0.1, { vol: 0.04, slideTo: 1100, delay: 0.07 }); },
+    tap() { tone(170, 0.28, { type: 'triangle', vol: 0.2, slideTo: 60 }); noise(0.12, 380, 0.15, 'lowpass'); },
+    poke(pitch = 600) { tone(pitch, 0.16, { type: 'triangle', vol: 0.06, slideTo: pitch * 1.5 }); },
+
+    // Khas Hoshino
+    pat() {
+      if (voice('headpat')) return;
+      noise(0.1, 300, 0.12, 'lowpass'); // tepukan lembut
+      bell(783.99, 0.03);
+      bell(987.77, 0.025, 0.12);
+    },
+    uhe() {
+      if (voice('uhe')) return;
+      if (!ctx || muted) return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      const l = ctx.createOscillator(), lg = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(560, t);
+      o.frequency.exponentialRampToValueAtTime(420, t + 0.6); // turun malas: "uhe~"
+      l.frequency.value = 7; lg.gain.value = 14;               // vibrato
+      l.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      o.connect(g).connect(master);
+      o.start(t); l.start(t); o.stop(t + 0.7); l.stop(t + 0.7);
+    },
+    blip() { // bunyi kecil tiap dialog muncul
+      for (let i = 0; i < 3; i++) {
+        tone(300 + Math.random() * 80, 0.05, { type: 'triangle', vol: 0.025, delay: i * 0.07 });
+      }
+    },
+  };
+})();
+
+const btnMute = document.getElementById('btn-mute');
+const whaleTip = document.getElementById('whale-tip');
+const IS_MOBILE = window.matchMedia('(max-width: 768px)').matches;
+
+function renderMute() {
+  if (!btnMute) return;
+  const m = sfx.isMuted();
+  btnMute.textContent = m ? '🔇' : '🔊';
+  btnMute.setAttribute('aria-pressed', String(!m));
+  btnMute.setAttribute('aria-label', m ? 'Nyalakan suara' : 'Matikan suara');
+}
+if (btnMute) btnMute.addEventListener('click', () => { sfx.toggle(); renderMute(); });
+
+// Browser butuh gesture pertama untuk audio (dan izin gyro di iOS).
+// capture: true supaya tidak terblokir stopPropagation milik paus/Hoshino.
+document.addEventListener('pointerdown', () => {
+  sfx.unlock();
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().catch(() => {});
+  }
+}, { capture: true, once: true });
+
+document.addEventListener('visibilitychange', () => sfx.suspend(document.hidden));
+
+/* =========================================================
+   8. PARALLAX KEDALAMAN (MOUSE + GYRO HP)
+   ========================================================= */
+const parallax = { tx: 0, ty: 0, x: 0, y: 0 };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+if (aquariumFrame) {
+  aquariumFrame.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = aquariumFrame.getBoundingClientRect();
+    parallax.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    parallax.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+  });
+  aquariumFrame.addEventListener('pointerleave', () => { parallax.tx = 0; parallax.ty = 0; });
+}
+
+window.addEventListener('deviceorientation', (e) => {
+  if (e.gamma == null || e.beta == null) return;
+  parallax.tx = clamp(e.gamma / 25, -1, 1);
+  parallax.ty = clamp((e.beta - 45) / 25, -1, 1);
+});
+
+function updateParallax() {
+  const dx = parallax.tx - parallax.x;
+  const dy = parallax.ty - parallax.y;
+  if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) return; // hemat style write
+  parallax.x += dx * 0.06;
+  parallax.y += dy * 0.06;
+  tank.style.setProperty('--px', parallax.x.toFixed(3));
+  tank.style.setProperty('--py', parallax.y.toFixed(3));
+}
+
+/* =========================================================
+   9. INTERAKSI SPESIFIK TIAP PAUS
+   ========================================================= */
+const WHALE_PROFILES = {
+  shiroko: { name: 'Paus Shiroko', line: 'Tenang... tapi cepat.', glyph: '❄', count: 3, anim: 'poke-spin', pitch: 520, expr: 'happy',
+             hoshino: 'Paus halo biru itu muter sendiri~ Shiroko-chan banget, uhe~' },
+  ayane:   { name: 'Paus Ayane', line: 'Jangan kira aku tidak lihat.', glyph: '✦', count: 4, anim: 'poke-wiggle', pitch: 440, expr: 'uhe',
+             hoshino: 'Kacamata merahnya berkilat... Ayane-chan lagi ngitung anggaran ya~' },
+  serika:  { name: 'Paus Serika', line: 'Hah?! J-jangan tiba-tiba!', glyph: '!', cls: 'alert', count: 3, anim: 'poke-startle', pitch: 760, boost: 80, expr: 'surprised',
+             hoshino: 'Serika-chan kaget terus kabur~ ekornya sampai kibas-kibas, uhe~' },
+  nonomi:  { name: 'Paus Nonomi', line: 'Ehehe~ halo, Sensei.', glyph: '♥', count: 4, anim: 'poke-wiggle', pitch: 580, expr: 'happy',
+             hoshino: 'Nonomi-chan senyum-senyum terus, jadi ikut hangat~' },
+  yume:    { name: 'Paus Yume (Arwah)', line: 'Fuwa... aku di sini kok.', glyph: '✧', cls: 'spirit', count: 6, anim: 'poke-spirit', pitch: 330, expr: 'surprised',
+             hoshino: 'Uwaa, aura arwahnya keluar! Yume-senpai jangan bikin kaget~' },
+  cool:    { name: 'Paus Berkacamata', line: 'Hmph, gaya dulu.', glyph: '✦', count: 3, anim: 'poke-wiggle', pitch: 620, expr: 'happy',
+             hoshino: 'Paus berkacamata pamer gaya~ lumayan keren, uhe~' },
+  smol:    { name: 'Paus Mungil', line: 'Kecil-kecil cabe rawit!', glyph: '○', count: 5, anim: 'poke-startle', pitch: 880, expr: 'happy',
+             hoshino: 'Yang kecil ini lincah banget, susah dipegang~' },
+  pink:    { name: 'Paus Pink', line: 'Peluk virtual~', glyph: '♥', count: 5, anim: 'poke-wiggle', pitch: 700, expr: 'happy',
+             hoshino: 'Si pink lagi manja, mirip yang minta dielus~ uhe~' },
+  royal:   { name: 'Paus Royal', line: 'Mahkota ini bukan hiasan.', glyph: '♛', count: 3, anim: 'poke-spin', pitch: 400, expr: 'happy',
+             hoshino: 'Paus bertopi itu berputar anggun... bangsawan laut, uhe~' },
+};
+
+function spawnGlyphs(x, y, glyph, count = 4, cls = '') {
+  for (let i = 0; i < count; i++) {
+    if (effectsLayer.childElementCount > 60) return; // batas partikel (hemat HP)
+    const el = document.createElement('div');
+    el.className = `glyph-particle ${cls}`;
+    el.textContent = glyph;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.setProperty('--dx', `${(Math.random() - 0.5) * 60}px`);
+    el.style.animationDelay = `${i * 70}ms`;
+    effectsLayer.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+let tipTimer = null;
+function showWhaleTip(w, p) {
+  if (!whaleTip) return;
+  whaleTip.innerHTML = `<strong>${p.name}</strong><span>${p.line}</span>`;
+  whaleTip.style.left = `${clamp(w.x + w.width / 2, 80, tank.clientWidth - 80)}px`;
+  whaleTip.style.top = `${Math.max(46, w.y - 6)}px`;
+  whaleTip.classList.remove('hidden');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => whaleTip.classList.add('hidden'), 1900);
+}
+
+function onWhalePoke(w) {
+  const p = WHALE_PROFILES[w.type];
+  if (!p) return;
+  const cx = w.x + w.width / 2;
+  const cy = w.y + w.height / 2;
+
+  ['poke-wiggle', 'poke-spin', 'poke-startle', 'poke-spirit'].forEach((c) => w.inner.classList.remove(c));
+  void w.inner.offsetWidth;
+  w.inner.classList.add(p.anim);
+  w.inner.addEventListener('animationend', () => w.inner.classList.remove(p.anim), { once: true });
+
+  createRipple(cx, cy);
+  spawnGlyphs(cx, cy - w.height / 2, p.glyph, p.count, p.cls || '');
+  showWhaleTip(w, p);
+  sfx.poke(p.pitch);
+
+  if (p.boost) { w.boost = p.boost; w.hoverTimer = 0; w.dir *= -1; }
+
+  if (state.isSleeping) {
+    wakeUpHoshino();
+  } else {
+    setHoshinoExpression(p.expr || 'happy', 1800);
+    showSpeech(p.hoshino, 3200);
+    resetIdleTimer();
+  }
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
 function init() {
   loadState();
   initMarineSnow();
@@ -809,9 +1178,15 @@ function init() {
     createFixedWhale(type, laneRatio, depth);
   });
 
+  renderMute();
+  Object.values(HOSHINO_SPRITES).forEach((s) => { new Image().src = s; }); // preload agar swap ekspresi mulus
+  state.whales.forEach((w) => {
+    w.inner.addEventListener('pointerdown', (e) => { e.stopPropagation(); onWhalePoke(w); });
+  });
+
   spawnGiantSilhouette();
 
-  setInterval(spawnMicroBubbleStream, 320);
+  setInterval(spawnMicroBubbleStream, IS_MOBILE ? 600 : 320);
   setInterval(() => {
     if (!state.giantWhale && Math.random() > 0.4) {
       spawnGiantSilhouette();
