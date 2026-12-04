@@ -798,3 +798,77 @@ body {
     font-size: 0.78rem;
   }
 }
+/* ===== STAGE 2: mute, parallax, interaksi paus, transisi ===== */
+.stats-group { align-items: center; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.75); color: #bae6fd; font-size: 1rem;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn[aria-pressed="true"] { border-color: rgba(56, 189, 248, 0.55); }
+
+/* Parallax: --px/--py (-1..1) diisi JS. Makin dekat = makin jauh bergeser.
+   Pakai properti `translate` supaya tidak bentrok dengan animasi transform yang ada. */
+.tank { --px: 0; --py: 0; }
+.surface-glow      { translate: calc(var(--px) * -6px)  calc(var(--py) * -3px); }
+.water-caustics    { translate: calc(var(--px) * -12px) calc(var(--py) * -6px); }
+#silhouette-layer  { translate: calc(var(--px) * -5px)  calc(var(--py) * -3px); }
+#whales-back-layer { translate: calc(var(--px) * -9px)  calc(var(--py) * -5px); }
+#whales-front-layer{ translate: calc(var(--px) * -15px) calc(var(--py) * -8px); }
+#bubbles-layer     { translate: calc(var(--px) * -20px) calc(var(--py) * -10px); }
+
+/* Paus bisa diklik */
+.whale-inner { pointer-events: auto; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.whale-inner.poke-wiggle  { animation: whaleDashWiggle 0.55s ease; }
+.whale-inner.poke-spin    { animation: whaleSpin 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+.whale-inner.poke-startle { animation: whaleStartle 0.5s ease-out; }
+.whale-inner.poke-spirit  { animation: whaleFlicker 0.9s ease-in-out; }
+
+.whale-tip {
+  position: absolute; z-index: 40; transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: rgba(15, 23, 42, 0.92); color: #f8fafc; text-align: center;
+  border: 1.5px solid var(--sky-accent); border-radius: 10px;
+  padding: 5px 10px; font-size: 0.7rem; max-width: 170px; line-height: 1.25;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 10px rgba(56, 189, 248, 0.3);
+  pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.whale-tip strong { color: #bae6fd; font-size: 0.72rem; letter-spacing: 0.03em; }
+.whale-tip span { color: var(--text-muted); }
+.whale-tip.hidden { opacity: 0; transform: translate(-50%, -85%); }
+
+.glyph-particle {
+  position: absolute; font-size: 1rem; font-weight: 800; color: #e0f2fe;
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.9);
+  pointer-events: none; opacity: 0;
+  animation: glyphRise 1s ease-out forwards;
+}
+.glyph-particle.spirit { color: #a7f3d0; text-shadow: 0 0 10px rgba(110, 231, 183, 0.95); animation-duration: 1.6s; }
+.glyph-particle.alert  { color: #fde047; text-shadow: 0 0 8px rgba(250, 204, 21, 0.9); }
+
+/* Transisi ekspresi Hoshino (opacity saja, agar tidak bentrok dengan animasi napas) */
+#hoshino-sprite.expr-swap {
+  animation: hoshinoBreathe 3.4s ease-in-out infinite, exprSwap 0.3s ease-out;
+}
+
+@keyframes exprSwap { 0% { opacity: 0.45; } 100% { opacity: 1; } }
+@keyframes whaleSpin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@keyframes whaleStartle {
+  0% { transform: scale(1); } 30% { transform: scale(1.22, 0.85) rotate(-8deg); }
+  60% { transform: scale(0.94, 1.08) rotate(6deg); } 100% { transform: scale(1); }
+}
+@keyframes whaleFlicker {
+  0%, 100% { opacity: 1; } 20% { opacity: 0.35; } 40% { opacity: 0.9; } 60% { opacity: 0.4; } 80% { opacity: 0.95; }
+}
+@keyframes glyphRise {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -56px) scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water-caustics, .marine-snow, .micro-bubble { animation: none; }
+  .tank { --px: 0 !important; --py: 0 !important; }
+}
