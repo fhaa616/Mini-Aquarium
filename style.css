@@ -1,0 +1,513 @@
+:root {
+  --bg-page: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  --water-grad: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 52%, #0284c7 100%);
+  --sand-color: #fef3c7;
+  --sand-border: #fde68a;
+  --coral-color: rgba(180, 130, 86, 0.55);
+  --seaweed-color: #10b981;
+  --frame-border: #bae6fd;
+  --text-main: #1e3a8a;
+  --card-bg: rgba(255, 255, 255, 0.82);
+  --accent-pink: #f472b6;
+}
+
+/* Tema 2: Tidur Siang (Senja Hangat) */
+body.theme-sunset {
+  --bg-page: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  --water-grad: linear-gradient(180deg, #ffedd5 0%, #fdba74 48%, #c2410c 100%);
+  --sand-color: #fde68a;
+  --sand-border: #fcd34d;
+  --coral-color: rgba(124, 45, 18, 0.45);
+  --seaweed-color: #d97706;
+  --frame-border: #fed7aa;
+  --text-main: #7c2d12;
+  --card-bg: rgba(255, 251, 235, 0.85);
+}
+
+/* Tema 3: Malam Biota (Bioluminescent Glow) */
+body.theme-night {
+  --bg-page: linear-gradient(180deg, #090d16 0%, #0f172a 100%);
+  --water-grad: linear-gradient(180deg, #1e293b 0%, #1e3a8a 50%, #0f172a 100%);
+  --sand-color: #cbd5e1;
+  --sand-border: #94a3b8;
+  --coral-color: rgba(30, 41, 59, 0.75);
+  --seaweed-color: #2dd4bf;
+  --frame-border: #38bdf8;
+  --text-main: #e0f2fe;
+  --card-bg: rgba(15, 23, 42, 0.78);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  touch-action: manipulation;
+  transition: background 0.5s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* HUD Glassmorphism */
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hud-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+  padding: 8px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  min-width: 125px;
+}
+
+.hud-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.hud-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+/* Bingkai Akuarium */
+.aquarium-frame {
+  position: relative;
+  width: 100%;
+  height: 62dvh;
+  min-height: 360px;
+  max-height: 540px;
+  border-radius: 24px;
+  border: 5px solid var(--frame-border);
+  box-shadow: 0 18px 40px rgba(2, 132, 199, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  transition: border-color 0.4s ease;
+}
+
+.aquarium-frame.shake {
+  animation: tankShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.tank {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--water-grad);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+
+.light-rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 28px,
+    transparent 28px,
+    transparent 74px
+  );
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Dasar Pasir & Karang */
+.seabed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  pointer-events: none;
+}
+
+.sand-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: var(--sand-color);
+  border-top: 4px solid var(--sand-border);
+  border-radius: 50% 50% 0 0 / 12px 12px 0 0;
+  transition: background 0.5s ease;
+}
+
+.coral-svg {
+  position: absolute;
+  bottom: 36px;
+  width: 130px;
+  fill: var(--coral-color);
+}
+
+.coral-left { left: 16%; }
+.coral-right { right: 12%; }
+
+.seaweed-group {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 38px;
+}
+
+.seaweed {
+  position: absolute;
+  bottom: 0;
+  width: 7px;
+  background: var(--seaweed-color);
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom center;
+  animation: seaweedSway 3.2s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+
+/* Gelembung Udara */
+.bubble {
+  position: absolute;
+  bottom: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.25));
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  animation: bubbleRise linear forwards;
+}
+
+body.theme-night .bubble {
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+/* Paus Wrapper & Anti-Bug Rotasi */
+.whale-wrapper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.whale-inner {
+  transform-origin: center center;
+  transition: transform 0.14s ease-out;
+}
+
+.whale-cool {
+  width: 145px;
+  height: auto;
+  display: block;
+}
+
+.whale-smol {
+  width: 105px;
+  height: auto;
+  display: block;
+}
+
+body.theme-night .whale-glasses ellipse {
+  filter: drop-shadow(0 0 5px #38bdf8);
+}
+
+.whale-inner.eating {
+  animation: whaleHappyBounce 0.45s ease;
+}
+
+.whale-inner.dashing {
+  animation: whaleDashWiggle 0.55s ease;
+}
+
+/* Pelet Makanan, Riak Air & Partikel Hati */
+.pellet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbbf24, #b45309);
+  border: 1.5px solid #fef3c7;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%);
+  animation: rippleExpand 0.65s ease-out forwards;
+}
+
+.heart-particle {
+  position: absolute;
+  color: #f472b6;
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-shadow: 0 2px 6px rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+  animation: heartFloat 0.9s ease-out forwards;
+}
+
+/* Companion Takanashi Hoshino */
+.hoshino-dock {
+  position: absolute;
+  left: 14px;
+  bottom: 6px;
+  width: 155px;
+  z-index: 25;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#hoshino-sprite {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
+  animation: hoshinoBreathe 3.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+body.theme-night #hoshino-sprite {
+  filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.45));
+}
+
+.hoshino-dock.headpat #hoshino-sprite {
+  animation: hoshinoSquish 0.45s ease;
+}
+
+.speech-bubble {
+  position: absolute;
+  bottom: 102%;
+  left: 10px;
+  width: max-content;
+  max-width: 230px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e3a8a;
+  border: 2px solid #f472b6;
+  border-radius: 16px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(244, 114, 182, 0.25);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 30;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 28px;
+  border-width: 7px;
+  border-style: solid;
+  border-color: #f472b6 transparent transparent transparent;
+}
+
+.speech-bubble.hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.zzz-indicator {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+  text-shadow: 0 2px 6px #1e3a8a;
+  animation: floatZzz 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.zzz-indicator.hidden {
+  display: none;
+}
+
+/* Panel Kontrol Bawah */
+.control-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ctrl-btn {
+  border: none;
+  border-radius: 14px;
+  padding: 11px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.95);
+}
+
+.btn-primary {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.btn-secondary {
+  background: #f472b6;
+  color: #ffffff;
+}
+
+.btn-accent {
+  background: var(--card-bg);
+  color: var(--text-main);
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+}
+
+/* Keyframes */
+@keyframes tankShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-0.4deg); }
+  40% { transform: translateX(6px) rotate(0.4deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes hoshinoBreathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.022) translateY(-2px); }
+}
+
+@keyframes hoshinoSquish {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.08, 0.91); }
+  65% { transform: scale(0.95, 1.05) translateY(-5px); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes floatZzz {
+  0%, 100% { transform: translate(0, 0) scale(0.95); opacity: 0.75; }
+  50% { transform: translate(6px, -10px) scale(1.1); opacity: 1; }
+}
+
+@keyframes rippleExpand {
+  0% { width: 12px; height: 12px; opacity: 0.95; }
+  100% { width: 64px; height: 64px; opacity: 0; }
+}
+
+@keyframes heartFloat {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(1.3); }
+}
+
+@keyframes seaweedSway {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(7deg); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) translateX(0); opacity: 0.85; }
+  50% { transform: translateY(-160px) translateX(8px); }
+  100% { transform: translateY(-380px) translateX(-6px); opacity: 0; }
+}
+
+@keyframes whaleHappyBounce {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.16, 0.88); }
+  75% { transform: scale(0.94, 1.08); }
+}
+
+@keyframes whaleDashWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg) scale(1.06); }
+  75% { transform: rotate(12deg) scale(1.06); }
+}
+
+/* Responsif Mobile Compact */
+@media (max-width: 768px) {
+  body {
+    padding: 8px;
+  }
+
+  .hud-card {
+    padding: 6px 12px;
+    min-width: 98px;
+  }
+
+  .hud-value {
+    font-size: 1.05rem;
+  }
+
+  .aquarium-frame {
+    height: 58dvh;
+    min-height: 310px;
+    border-radius: 18px;
+    border-width: 4px;
+  }
+
+  .hoshino-dock {
+    width: 112px;
+    left: 8px;
+    bottom: 4px;
+  }
+
+  .speech-bubble {
+    max-width: 185px;
+    font-size: 0.74rem;
+    padding: 6px 10px;
+  }
+
+  .whale-cool {
+    width: 108px;
+  }
+
+  .whale-smol {
+    width: 82px;
+  }
+
+  .ctrl-btn {
+    padding: 9px 13px;
+    font-size: 0.82rem;
+    flex: 1 1 auto;
+  }
+}
