@@ -396,3 +396,109 @@ hoshinoDock.addEventListener('pointerdown', (e) => {
   showSpeech(randomQuote, 3200);
   resetIdleTimer();
 });
+/* =========================================================
+   5. PANEL KONTROL, AMBIENT BUBBLES & LOCALSTORAGE
+   ========================================================= */
+function saveState() {
+  localStorage.setItem(
+    'abydos_aquarium_v1',
+    JSON.stringify({
+      pelletCount: state.pelletCount,
+      headpatCount: state.headpatCount,
+      themeIndex: state.themeIndex,
+    })
+  );
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('abydos_aquarium_v1'));
+    if (saved) {
+      state.pelletCount = Number(saved.pelletCount) || 0;
+      state.headpatCount = Number(saved.headpatCount) || 0;
+      state.themeIndex = Number(saved.themeIndex) || 0;
+    }
+  } catch (_) {
+    // Abaikan jika storage diblokir
+  }
+  pelletCountEl.textContent = state.pelletCount;
+  headpatCountEl.textContent = state.headpatCount;
+  applyTheme(state.themeIndex);
+}
+
+function applyTheme(idx) {
+  THEMES.forEach((t) => document.body.classList.remove(t.id));
+  const current = THEMES[idx % THEMES.length];
+  document.body.classList.add(current.id);
+  themeLabelEl.textContent = current.label;
+}
+
+btnAddWhale.addEventListener('click', () => {
+  if (state.whales.length >= 8) {
+    showSpeech('Uhe~ akuariumnya udah penuh 8 paus nih, Sensei~');
+    return;
+  }
+  const type = Math.random() > 0.45 ? 'cool' : 'smol';
+  createWhale(type);
+  showSpeech('Paus baru masuk~ makin rame deh akuariumnya!');
+  resetIdleTimer();
+});
+
+btnTapGlass.addEventListener('click', () => {
+  aquariumFrame.classList.remove('shake');
+  void aquariumFrame.offsetWidth;
+  aquariumFrame.classList.add('shake');
+
+  state.dashTimer = 95;
+  state.whales.forEach((w) => {
+    w.inner.classList.remove('dashing');
+    void w.inner.offsetWidth;
+    w.inner.classList.add('dashing');
+  });
+
+  state.isSleeping = false;
+  zzzIndicator.classList.add('hidden');
+  setHoshinoExpression('surprised', 1800);
+  showSpeech('Hyaa?! Jangan diketok kenceng-kenceng kacanya, Sensei~');
+  resetIdleTimer();
+});
+
+btnTheme.addEventListener('click', () => {
+  state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+  applyTheme(state.themeIndex);
+  saveState();
+
+  const current = THEMES[state.themeIndex];
+  showSpeech(`Mode ${current.label}~ suasananya nyaman banget...`);
+  resetIdleTimer();
+});
+
+function spawnAmbientBubble() {
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  const size = 5 + Math.random() * 9;
+  bubble.style.width = `${size}px`;
+  bubble.style.height = `${size}px`;
+  bubble.style.left = `${8 + Math.random() * 84}%`;
+  bubble.style.animationDuration = `${3.5 + Math.random() * 3}s`;
+
+  bubblesLayer.appendChild(bubble);
+  bubble.addEventListener('animationend', () => bubble.remove());
+}
+
+function gameLoop(timestamp) {
+  updateWhales(timestamp);
+  updatePellets();
+  requestAnimationFrame(gameLoop);
+}
+
+function init() {
+  loadState();
+  createWhale('cool');
+  createWhale('smol');
+  setInterval(spawnAmbientBubble, 850);
+  resetIdleTimer();
+  requestAnimationFrame(gameLoop);
+}
+
+init();
