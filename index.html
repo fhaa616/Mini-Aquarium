@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Abydos Mini Whale Aquarium — Takanashi Hoshino</title>
+  <title>ABYDOS // Marine Observation Deck — Takanashi Hoshino</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="theme-morning">
@@ -22,78 +22,110 @@
     </defs>
   </svg>
 
-  <main class="app-container">
-    <!-- HUD Atas -->
-    <header class="hud-bar">
-      <div class="hud-card">
-        <span class="hud-label">Pakan Diberikan</span>
-        <strong id="pellet-count" class="hud-value">0</strong>
+  <main class="console-shell">
+    <!-- Top Header Bar ala UI Blue Archive -->
+    <header class="console-header">
+      <div class="brand-tag">
+        <span class="status-dot"></span>
+        <span class="brand-code">ABYDOS // OBSERVATION DECK</span>
       </div>
-      <div class="hud-card">
-        <span class="hud-label">Headpat Hoshino</span>
-        <strong id="headpat-count" class="hud-value">0</strong>
-      </div>
-      <div class="hud-card hud-theme-badge">
-        <span class="hud-label">Suasana</span>
-        <strong id="theme-label" class="hud-value">Pagi Abydos</strong>
+
+      <div class="telemetry-group">
+        <div class="telemetry-chip">
+          <span class="chip-label">PAKAN</span>
+          <strong id="pellet-count" class="chip-value">0</strong>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">HEADPAT</span>
+          <strong id="headpat-count" class="chip-value">0</strong>
+        </div>
+        <div class="telemetry-chip chip-mode">
+          <span class="chip-label">SUASANA</span>
+          <strong id="theme-label" class="chip-value">Pagi Abydos</strong>
+        </div>
       </div>
     </header>
 
-    <!-- Bingkai Akuarium Utama -->
-    <section id="aquarium-frame" class="aquarium-frame" aria-label="Akuarium Mini Paus Abydos">
-      <div id="tank" class="tank">
-        <!-- Cahaya & Gelembung -->
-        <div class="light-rays"></div>
-        <div id="bubbles-layer" class="layer"></div>
+    <!-- Area Utama: Kaca Akuarium + Dek Observasi Hoshino di Luar -->
+    <section class="observation-stage">
+      <!-- Zona 1: Tangki Kaca Tertutup -->
+      <div id="aquarium-frame" class="aquarium-frame" aria-label="Kaca Akuarium Paus Abydos">
+        <div id="tank" class="tank">
+          <!-- Kilau Permukaan Air (Water Caustics) & Partikel Air -->
+          <div class="water-surface"></div>
+          <div class="water-caustics"></div>
+          <div id="bubbles-layer" class="layer"></div>
 
-        <!-- Paus Berenang -->
-        <div id="whales-layer" class="layer"></div>
+          <!-- Lapisan Paus Belakang (Depth Layer) -->
+          <div id="whales-back-layer" class="layer"></div>
 
-        <!-- Riak Air, Pelet Makanan & Partikel Hati -->
-        <div id="effects-layer" class="layer"></div>
+          <!-- Lapisan Paus Depan (Foreground) -->
+          <div id="whales-front-layer" class="layer"></div>
 
-        <!-- Dasar Pasir & Dekorasi Gurun Abydos -->
-        <div id="seabed" class="seabed">
-          <svg class="coral-svg coral-left" viewBox="0 0 120 70" aria-hidden="true">
-            <path d="M10 70 Q15 35 35 45 Q45 20 65 40 Q80 28 95 50 Q110 42 115 70 Z" />
-          </svg>
-          <svg class="coral-svg coral-right" viewBox="0 0 120 70" aria-hidden="true">
-            <path d="M5 70 Q20 38 40 48 Q58 18 78 44 Q95 32 112 70 Z" />
-          </svg>
-          <div class="seaweed-group" aria-hidden="true">
-            <span class="seaweed" style="left: 18%; height: 54px; animation-delay: 0s;"></span>
-            <span class="seaweed" style="left: 22%; height: 38px; animation-delay: 0.7s;"></span>
-            <span class="seaweed" style="left: 52%; height: 48px; animation-delay: 0.3s;"></span>
-            <span class="seaweed" style="left: 78%; height: 58px; animation-delay: 1.1s;"></span>
-            <span class="seaweed" style="left: 82%; height: 40px; animation-delay: 0.4s;"></span>
+          <!-- Efek Riak Air, Pelet & Partikel Hati -->
+          <div id="effects-layer" class="layer"></div>
+
+          <!-- Kontur Bukit Pasir Abydos Dua Lapis -->
+          <div class="seabed" aria-hidden="true">
+            <div class="sand-dune-back"></div>
+            <svg class="coral-svg coral-left" viewBox="0 0 120 70">
+              <path d="M10 70 Q18 36 36 46 Q48 22 66 42 Q82 30 96 52 Q108 44 115 70 Z" />
+            </svg>
+            <svg class="coral-svg coral-right" viewBox="0 0 120 70">
+              <path d="M5 70 Q22 40 42 50 Q58 20 78 45 Q94 34 112 70 Z" />
+            </svg>
+            <div class="seaweed-group">
+              <span class="seaweed" style="left: 14%; height: 48px; animation-delay: 0s;"></span>
+              <span class="seaweed" style="left: 18%; height: 34px; animation-delay: 0.7s;"></span>
+              <span class="seaweed" style="left: 48%; height: 44px; animation-delay: 0.3s;"></span>
+              <span class="seaweed" style="left: 76%; height: 52px; animation-delay: 1.1s;"></span>
+              <span class="seaweed" style="left: 80%; height: 36px; animation-delay: 0.4s;"></span>
+            </div>
+            <div class="sand-dune-front"></div>
           </div>
-          <div id="sand-floor" class="sand-floor"></div>
+
+          <div class="tank-hint">Tap air untuk memberi pakan</div>
         </div>
       </div>
 
-      <!-- Companion Takanashi Hoshino di Pojok Kiri Bawah -->
-      <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
-        <div id="speech-bubble" class="speech-bubble hidden">Uhe~</div>
-        <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
-        <img
-          id="hoshino-sprite"
-          src="./assets/Hoshino_00.png"
-          alt="Takanashi Hoshino"
-          draggable="false"
-        />
-      </div>
+      <!-- Zona 2: Hoshino Duduk/Santai di Luar Kaca -->
+      <aside class="observer-booth" aria-label="Pos Pengamatan Takanashi Hoshino">
+        <div class="booth-window-frame">
+          <div class="booth-tag">OBSERVER // HOSHINO</div>
+
+          <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
+            <div id="speech-bubble" class="speech-bubble hidden">Uhe~</div>
+            <div id="auto-react" class="auto-react hidden">♪</div>
+            <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
+
+            <div id="hoshino-rig" class="hoshino-rig">
+              <img
+                id="hoshino-sprite"
+                src="./assets/Hoshino_00.png"
+                alt="Takanashi Hoshino mengamati akuarium"
+                draggable="false"
+              />
+            </div>
+          </div>
+
+          <div class="booth-bench">
+            <span class="bench-cushion"></span>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <!-- Panel Kontrol Bawah -->
-    <footer class="control-panel">
-      <button id="btn-add-whale" class="ctrl-btn btn-primary" type="button">
-        + Tambah Paus (<span id="whale-count">2</span>/8)
+    <!-- Panel Kontrol Taktil Bawah -->
+    <footer class="control-deck">
+      <button id="btn-add-whale" class="tactical-btn btn-sky" type="button">
+        <span class="btn-icon">+</span>
+        <span>Paus Baru (<strong id="whale-count">2</strong>/8)</span>
       </button>
-      <button id="btn-tap-glass" class="ctrl-btn btn-secondary" type="button">
-        Ketuk Kaca
+      <button id="btn-tap-glass" class="tactical-btn btn-pink" type="button">
+        <span>Ketuk Kaca</span>
       </button>
-      <button id="btn-theme" class="ctrl-btn btn-accent" type="button">
-        Ganti Suasana
+      <button id="btn-theme" class="tactical-btn btn-neutral" type="button">
+        <span>Ganti Suasana</span>
       </button>
     </footer>
   </main>
