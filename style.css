@@ -1,40 +1,56 @@
 :root {
-  --bg-page: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-  --water-grad: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 52%, #0284c7 100%);
-  --sand-color: #fef3c7;
-  --sand-border: #fde68a;
-  --coral-color: rgba(180, 130, 86, 0.55);
+  --bg-backdrop: #e2ecf7;
+  --console-bg: rgba(255, 255, 255, 0.92);
+  --console-border: #cbd5e1;
+  --water-grad: linear-gradient(180deg, #dff4ff 0%, #7dd3fc 48%, #0369a1 100%);
+  --water-rim-glow: rgba(56, 189, 248, 0.55);
+  --sand-back: #fde68a;
+  --sand-front: #fef3c7;
+  --sand-line: #fcd34d;
+  --coral-color: rgba(161, 114, 72, 0.45);
   --seaweed-color: #10b981;
-  --frame-border: #bae6fd;
-  --text-main: #1e3a8a;
-  --card-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: #38bdf8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-sky: #0ea5e9;
   --accent-pink: #f472b6;
+  --booth-bg: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
 }
 
 /* Tema 2: Tidur Siang (Senja Hangat) */
 body.theme-sunset {
-  --bg-page: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
-  --water-grad: linear-gradient(180deg, #ffedd5 0%, #fdba74 48%, #c2410c 100%);
-  --sand-color: #fde68a;
-  --sand-border: #fcd34d;
-  --coral-color: rgba(124, 45, 18, 0.45);
+  --bg-backdrop: #f5ebe0;
+  --console-bg: rgba(255, 251, 245, 0.94);
+  --console-border: #fed7aa;
+  --water-grad: linear-gradient(180deg, #ffedd5 0%, #fdba74 46%, #9a3412 100%);
+  --water-rim-glow: rgba(251, 146, 60, 0.55);
+  --sand-back: #fcd34d;
+  --sand-front: #fde68a;
+  --sand-line: #f59e0b;
+  --coral-color: rgba(124, 45, 18, 0.4);
   --seaweed-color: #d97706;
-  --frame-border: #fed7aa;
-  --text-main: #7c2d12;
-  --card-bg: rgba(255, 251, 235, 0.85);
+  --glass-border: #fb923c;
+  --text-primary: #431407;
+  --text-secondary: #7c2d12;
+  --booth-bg: linear-gradient(180deg, #fffbeb 0%, #ffedd5 100%);
 }
 
-/* Tema 3: Malam Biota (Bioluminescent Glow) */
+/* Tema 3: Malam Biota (Bioluminescent) */
 body.theme-night {
-  --bg-page: linear-gradient(180deg, #090d16 0%, #0f172a 100%);
-  --water-grad: linear-gradient(180deg, #1e293b 0%, #1e3a8a 50%, #0f172a 100%);
-  --sand-color: #cbd5e1;
-  --sand-border: #94a3b8;
-  --coral-color: rgba(30, 41, 59, 0.75);
+  --bg-backdrop: #070b14;
+  --console-bg: rgba(15, 23, 42, 0.92);
+  --console-border: #1e293b;
+  --water-grad: linear-gradient(180deg, #172554 0%, #1e3a8a 48%, #090d16 100%);
+  --water-rim-glow: rgba(56, 189, 248, 0.65);
+  --sand-back: #64748b;
+  --sand-front: #94a3b8;
+  --sand-line: #cbd5e1;
+  --coral-color: rgba(15, 23, 42, 0.75);
   --seaweed-color: #2dd4bf;
-  --frame-border: #38bdf8;
-  --text-main: #e0f2fe;
-  --card-bg: rgba(15, 23, 42, 0.78);
+  --glass-border: #38bdf8;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --booth-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
 }
 
 * {
@@ -47,72 +63,109 @@ body.theme-night {
 body {
   min-height: 100dvh;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: var(--bg-page);
-  color: var(--text-main);
+  background-color: var(--bg-backdrop);
+  background-image: radial-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--text-primary);
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 12px;
   touch-action: manipulation;
-  transition: background 0.5s ease, color 0.3s ease;
-  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.3s ease;
 }
 
-.app-container {
+/* Konsol Utama bergaya Schale / Blue Archive */
+.console-shell {
   width: 100%;
-  max-width: 980px;
+  max-width: 1040px;
+  background: var(--console-bg);
+  border: 2px solid var(--console-border);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
 }
 
-/* HUD Glassmorphism */
-.hud-bar {
+/* Header Bar */
+.console-header {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.hud-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 255, 255, 0.65);
-  border-radius: 14px;
-  padding: 8px 18px;
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-  min-width: 125px;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--console-border);
 }
 
-.hud-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  opacity: 0.8;
-}
-
-.hud-value {
-  font-size: 1.25rem;
+.brand-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-sky);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 6px 14px 6px 14px;
+  font-size: 0.78rem;
   font-weight: 800;
-  margin-top: 2px;
+  letter-spacing: 0.06em;
 }
 
-/* Bingkai Akuarium */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #fde047;
+}
+
+.telemetry-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.telemetry-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--console-border);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.chip-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.chip-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* Stage Split: Akuarium Kiri + Dek Observasi Hoshino Kanan */
+.observation-stage {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 12px;
+  align-items: stretch;
+}
+
 .aquarium-frame {
   position: relative;
-  width: 100%;
-  height: 62dvh;
-  min-height: 360px;
-  max-height: 540px;
-  border-radius: 24px;
-  border: 5px solid var(--frame-border);
-  box-shadow: 0 18px 40px rgba(2, 132, 199, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.45);
+  height: 56dvh;
+  min-height: 340px;
+  max-height: 500px;
+  border-radius: 16px;
+  border: 3px solid var(--glass-border);
   overflow: hidden;
-  transition: border-color 0.4s ease;
+  box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.35);
 }
 
 .aquarium-frame.shake {
@@ -129,16 +182,27 @@ body {
   transition: background 0.6s ease;
 }
 
-.light-rays {
+/* Kilau Permukaan Air (Pengganti garis diagonal kaku) */
+.water-surface {
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    105deg,
-    rgba(255, 255, 255, 0.14) 0px,
-    rgba(255, 255, 255, 0.14) 28px,
-    transparent 28px,
-    transparent 74px
-  );
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+  pointer-events: none;
+}
+
+.water-caustics {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 45%;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 15%, rgba(255, 255, 255, 0.18) 0%, transparent 50%);
+  animation: causticDrift 7s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
@@ -148,71 +212,91 @@ body {
   pointer-events: none;
 }
 
-/* Dasar Pasir & Karang */
+.tank-hint {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.25);
+  backdrop-filter: blur(4px);
+  padding: 4px 10px;
+  border-radius: 99px;
+  pointer-events: none;
+}
+
+/* Dasar Pasir Dua Lapis */
 .seabed {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 78px;
+  height: 76px;
   pointer-events: none;
 }
 
-.sand-floor {
+.sand-dune-back {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 18px;
+  height: 36px;
+  background: var(--sand-back);
+  border-radius: 60% 40% 0 0 / 22px 18px 0 0;
+  opacity: 0.85;
+}
+
+.sand-dune-front {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44px;
-  background: var(--sand-color);
-  border-top: 4px solid var(--sand-border);
-  border-radius: 50% 50% 0 0 / 12px 12px 0 0;
-  transition: background 0.5s ease;
+  height: 34px;
+  background: var(--sand-front);
+  border-top: 3px solid var(--sand-line);
+  border-radius: 35% 65% 0 0 / 12px 16px 0 0;
 }
 
 .coral-svg {
   position: absolute;
-  bottom: 36px;
-  width: 130px;
+  bottom: 30px;
+  width: 115px;
   fill: var(--coral-color);
 }
 
-.coral-left { left: 16%; }
-.coral-right { right: 12%; }
+.coral-left { left: 10%; }
+.coral-right { right: 14%; }
 
 .seaweed-group {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 38px;
+  bottom: 30px;
 }
 
 .seaweed {
   position: absolute;
   bottom: 0;
-  width: 7px;
+  width: 6px;
   background: var(--seaweed-color);
   border-radius: 6px 6px 0 0;
   transform-origin: bottom center;
-  animation: seaweedSway 3.2s ease-in-out infinite alternate;
-  opacity: 0.85;
+  animation: seaweedSway 3.4s ease-in-out infinite alternate;
+  opacity: 0.8;
 }
 
-/* Gelembung Udara */
+/* Gelembung & Marine Snow */
 .bubble {
   position: absolute;
-  bottom: 42px;
+  bottom: 34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.25));
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.55);
   animation: bubbleRise linear forwards;
 }
 
-body.theme-night .bubble {
-  box-shadow: 0 0 8px #38bdf8;
-}
-
-/* Paus Wrapper & Anti-Bug Rotasi */
+/* Paus & Depth Layer */
 .whale-wrapper {
   position: absolute;
   left: 0;
@@ -221,25 +305,33 @@ body.theme-night .bubble {
   pointer-events: none;
 }
 
+.whale-wrapper.layer-back {
+  opacity: 0.78;
+  filter: brightness(0.92) saturate(0.85);
+}
+
 .whale-inner {
   transform-origin: center center;
-  transition: transform 0.14s ease-out;
+  transition: transform 0.16s ease-out;
 }
 
 .whale-cool {
-  width: 145px;
+  width: 138px;
   height: auto;
   display: block;
 }
 
 .whale-smol {
-  width: 105px;
+  width: 98px;
   height: auto;
   display: block;
 }
 
+.layer-back .whale-cool { width: 102px; }
+.layer-back .whale-smol { width: 74px; }
+
 body.theme-night .whale-glasses ellipse {
-  filter: drop-shadow(0 0 5px #38bdf8);
+  filter: drop-shadow(0 0 6px #38bdf8);
 }
 
 .whale-inner.eating {
@@ -250,97 +342,158 @@ body.theme-night .whale-glasses ellipse {
   animation: whaleDashWiggle 0.55s ease;
 }
 
-/* Pelet Makanan, Riak Air & Partikel Hati */
+/* Pelet, Riak & Hati */
 .pellet {
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fbbf24, #b45309);
-  border: 1.5px solid #fef3c7;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  background: radial-gradient(circle at 35% 35%, #fde047, #b45309);
+  border: 1.5px solid #ffffff;
   transform: translate(-50%, -50%);
 }
 
 .ripple {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.9);
   transform: translate(-50%, -50%);
-  animation: rippleExpand 0.65s ease-out forwards;
+  animation: rippleExpand 0.6s ease-out forwards;
 }
 
 .heart-particle {
   position: absolute;
   color: #f472b6;
-  font-size: 1.25rem;
-  font-weight: bold;
-  text-shadow: 0 2px 6px rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(255, 255, 255, 0.95);
   transform: translate(-50%, -50%);
-  animation: heartFloat 0.9s ease-out forwards;
+  animation: heartFloat 0.85s ease-out forwards;
 }
 
-/* Companion Takanashi Hoshino */
-.hoshino-dock {
-  position: absolute;
-  left: 14px;
-  bottom: 6px;
-  width: 155px;
-  z-index: 25;
-  cursor: pointer;
-  user-select: none;
+/* =========================================================
+   DEK OBSERVASI HOSHINO (DI LUAR KACA AKUARIUM)
+   ========================================================= */
+.observer-booth {
+  background: var(--booth-bg);
+  border: 2px solid var(--console-border);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+}
+
+.booth-window-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
+  padding: 10px 8px 0;
+}
+
+.booth-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent-pink);
+  background: rgba(244, 114, 182, 0.14);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.hoshino-dock {
+  position: relative;
+  width: 185px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 5;
+  margin-bottom: -6px;
+}
+
+.hoshino-rig {
+  transform-origin: bottom center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Efek Hoshino condong maju mengamati titik pakan di akuarium */
+.hoshino-rig.watching-pellet {
+  transform: translateX(-6px) rotate(-3.5deg) scale(1.02);
 }
 
 #hoshino-sprite {
   width: 100%;
   height: auto;
+  display: block;
   object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
+  /* Pantulan cahaya biru air dari kaca akuarium di sisi kirinya */
+  filter: drop-shadow(-6px 2px 12px var(--water-rim-glow)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.2));
   animation: hoshinoBreathe 3.4s ease-in-out infinite;
   transform-origin: bottom center;
-}
-
-body.theme-night #hoshino-sprite {
-  filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.45));
 }
 
 .hoshino-dock.headpat #hoshino-sprite {
   animation: hoshinoSquish 0.45s ease;
 }
 
+/* Bangku Observasi di Bawah Hoshino */
+.booth-bench {
+  width: 100%;
+  height: 22px;
+  background: #cbd5e1;
+  border-top: 3px solid #94a3b8;
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+}
+
+.bench-cushion {
+  width: 78%;
+  height: 10px;
+  background: #f472b6;
+  border-radius: 6px 6px 0 0;
+  margin-top: -6px;
+}
+
+/* Balon Dialog & Reaksi Otomatis */
 .speech-bubble {
   position: absolute;
-  bottom: 102%;
-  left: 10px;
-  width: max-content;
-  max-width: 230px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #1e3a8a;
-  border: 2px solid #f472b6;
-  border-radius: 16px;
-  padding: 8px 12px;
-  font-size: 0.82rem;
+  bottom: 94%;
+  right: 6px;
+  width: 195px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid var(--accent-pink);
+  border-radius: 14px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.35;
-  box-shadow: 0 8px 20px rgba(244, 114, 182, 0.25);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.25s ease;
-  z-index: 30;
+  z-index: 20;
 }
 
 .speech-bubble::after {
   content: '';
   position: absolute;
   top: 100%;
-  left: 28px;
+  right: 42px;
   border-width: 7px;
   border-style: solid;
-  border-color: #f472b6 transparent transparent transparent;
+  border-color: var(--accent-pink) transparent transparent transparent;
 }
 
 .speech-bubble.hidden {
@@ -348,14 +501,37 @@ body.theme-night #hoshino-sprite {
   transform: translateY(6px);
 }
 
+.auto-react {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  background: #ffffff;
+  color: var(--accent-sky);
+  border: 2px solid var(--accent-sky);
+  font-weight: 900;
+  font-size: 0.85rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+  animation: reactPop 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+.auto-react.hidden {
+  display: none;
+}
+
 .zzz-indicator {
   position: absolute;
-  top: 6px;
-  right: 12px;
+  top: 12px;
+  left: 14px;
   font-weight: 800;
-  font-size: 0.95rem;
-  color: #ffffff;
-  text-shadow: 0 2px 6px #1e3a8a;
+  font-size: 0.9rem;
+  color: var(--accent-sky);
   animation: floatZzz 2s ease-in-out infinite;
   pointer-events: none;
 }
@@ -365,79 +541,92 @@ body.theme-night #hoshino-sprite {
 }
 
 /* Panel Kontrol Bawah */
-.control-panel {
+.control-deck {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 10px;
-  width: 100%;
 }
 
-.ctrl-btn {
+.tactical-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: none;
-  border-radius: 14px;
-  padding: 11px 18px;
-  font-size: 0.9rem;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+  transition: transform 0.14s ease, filter 0.2s ease;
 }
 
-.ctrl-btn:active {
-  transform: scale(0.95);
+.tactical-btn:active {
+  transform: scale(0.96);
 }
 
-.btn-primary {
-  background: #38bdf8;
-  color: #0f172a;
-}
-
-.btn-secondary {
-  background: #f472b6;
+.btn-sky {
+  background: var(--accent-sky);
   color: #ffffff;
 }
 
-.btn-accent {
-  background: var(--card-bg);
-  color: var(--text-main);
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
+.btn-pink {
+  background: var(--accent-pink);
+  color: #ffffff;
+}
+
+.btn-neutral {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1.5px solid var(--console-border);
 }
 
 /* Keyframes */
+@keyframes causticDrift {
+  0% { transform: translateX(-3%) scaleY(0.95); opacity: 0.7; }
+  100% { transform: translateX(3%) scaleY(1.08); opacity: 1; }
+}
+
 @keyframes tankShake {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px) rotate(-0.4deg); }
-  40% { transform: translateX(6px) rotate(0.4deg); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
 }
 
 @keyframes hoshinoBreathe {
   0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.022) translateY(-2px); }
+  50% { transform: scaleY(1.02) translateY(-2px); }
 }
 
 @keyframes hoshinoSquish {
   0% { transform: scale(1, 1); }
-  30% { transform: scale(1.08, 0.91); }
-  65% { transform: scale(0.95, 1.05) translateY(-5px); }
+  35% { transform: scale(1.07, 0.92); }
+  70% { transform: scale(0.96, 1.04) translateY(-4px); }
   100% { transform: scale(1, 1); }
 }
 
+@keyframes reactPop {
+  0% { transform: scale(0.5) translateY(6px); opacity: 0; }
+  25% { transform: scale(1.15) translateY(0); opacity: 1; }
+  80% { transform: scale(1) translateY(-4px); opacity: 1; }
+  100% { transform: scale(0.9) translateY(-10px); opacity: 0; }
+}
+
 @keyframes floatZzz {
-  0%, 100% { transform: translate(0, 0) scale(0.95); opacity: 0.75; }
-  50% { transform: translate(6px, -10px) scale(1.1); opacity: 1; }
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  50% { transform: translate(5px, -8px); opacity: 1; }
 }
 
 @keyframes rippleExpand {
   0% { width: 12px; height: 12px; opacity: 0.95; }
-  100% { width: 64px; height: 64px; opacity: 0; }
+  100% { width: 60px; height: 60px; opacity: 0; }
 }
 
 @keyframes heartFloat {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
-  100% { opacity: 0; transform: translate(-50%, -160%) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -155%) scale(1.25); }
 }
 
 @keyframes seaweedSway {
@@ -446,68 +635,104 @@ body.theme-night #hoshino-sprite {
 }
 
 @keyframes bubbleRise {
-  0% { transform: translateY(0) translateX(0); opacity: 0.85; }
-  50% { transform: translateY(-160px) translateX(8px); }
-  100% { transform: translateY(-380px) translateX(-6px); opacity: 0; }
+  0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+  50% { transform: translateY(-140px) translateX(7px); }
+  100% { transform: translateY(-340px) translateX(-5px); opacity: 0; }
 }
 
 @keyframes whaleHappyBounce {
   0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.16, 0.88); }
-  75% { transform: scale(0.94, 1.08); }
+  40% { transform: scale(1.15, 0.88); }
+  75% { transform: scale(0.95, 1.07); }
 }
 
 @keyframes whaleDashWiggle {
   0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-12deg) scale(1.06); }
-  75% { transform: rotate(12deg) scale(1.06); }
+  25% { transform: rotate(-10deg) scale(1.05); }
+  75% { transform: rotate(10deg) scale(1.05); }
 }
 
-/* Responsif Mobile Compact */
+/* =========================================================
+   RESPONSIF COMPACT MOBILE (HP)
+   ========================================================= */
 @media (max-width: 768px) {
   body {
     padding: 8px;
   }
 
-  .hud-card {
-    padding: 6px 12px;
-    min-width: 98px;
+  .console-shell {
+    padding: 10px;
+    gap: 10px;
+    border-radius: 16px;
   }
 
-  .hud-value {
-    font-size: 1.05rem;
+  .console-header {
+    justify-content: center;
+  }
+
+  .observation-stage {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .aquarium-frame {
-    height: 58dvh;
-    min-height: 310px;
-    border-radius: 18px;
-    border-width: 4px;
+    height: 46dvh;
+    min-height: 260px;
+  }
+
+  /* Di Mobile: Dek observasi compact di bawah kaca sejajar info */
+  .observer-booth {
+    height: 125px;
+  }
+
+  .booth-window-frame {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 8px 14px 0;
   }
 
   .hoshino-dock {
     width: 112px;
-    left: 8px;
-    bottom: 4px;
+    margin-bottom: -4px;
+  }
+
+  .hoshino-rig.watching-pellet {
+    transform: translateY(-4px) rotate(-2deg) scale(1.03);
   }
 
   .speech-bubble {
-    max-width: 185px;
-    font-size: 0.74rem;
-    padding: 6px 10px;
+    bottom: 18px;
+    left: 116px;
+    right: auto;
+    width: calc(100vw - 175px);
+    max-width: 240px;
   }
 
-  .whale-cool {
-    width: 108px;
+  .speech-bubble::after {
+    top: 50%;
+    left: -14px;
+    right: auto;
+    transform: translateY(-50%);
+    border-color: transparent var(--accent-pink) transparent transparent;
   }
 
-  .whale-smol {
-    width: 82px;
+  .booth-bench {
+    display: none;
   }
 
-  .ctrl-btn {
-    padding: 9px 13px;
-    font-size: 0.82rem;
+  .whale-cool { width: 102px; }
+  .whale-smol { width: 76px; }
+  .layer-back .whale-cool { width: 78px; }
+  .layer-back .whale-smol { width: 58px; }
+
+  .control-deck {
+    justify-content: stretch;
+  }
+
+  .tactical-btn {
     flex: 1 1 auto;
+    padding: 9px 12px;
+    font-size: 0.8rem;
   }
 }
