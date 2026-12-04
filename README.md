@@ -1,74 +1,118 @@
-Langsung pakai **`README.md`** bersih di bawah ini. Seluruh bagian Web Audio API / audio sintetis sudah dihapus dan disesuaikan hanya untuk pemutaran **BGM lokal** (`./assets/audio/bgm.mp3`) serta slot *voice line* opsional:
+🐋 ABYDOS // Marine Gallery L2D
 
-```markdown
-# 🐋 ABYDOS // Marine Gallery L2D — Takanashi Hoshino
+Interactive Web Memorial Lobby — Takanashi Hoshino
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML5 Audio](https://img.shields.io/badge/HTML5_Audio-BGM_Ready-38BDF8?style=for-the-badge)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-10B981?style=for-the-badge)
+“Uhe~ tenang banget suasananya di depan kaca akuarium... Jangan dipaksain terus ngodingnya, duduk santai bentar di sini, Sensei~”
 
-> *"Uhe~ tenang banget suasananya di depan kaca akuarium... Jangan dipaksain terus ngodingnya, duduk santai bentar di sini, Sensei~"*  
-> — **Takanashi Hoshino**, Abydos Foreclosure Task Force
+📖 Tentang Proyek
 
-**ABYDOS // Marine Gallery L2D** adalah web interaktif bertema *Memorial Lobby (Live2D)* **Takanashi Hoshino** dari *Blue Archive*. Dibangun murni menggunakan **HTML, CSS, dan Vanilla JavaScript** tanpa framework atau library eksternal, proyek ini menghadirkan simulasi dinding kaca akuarium raksasa lengkap dengan 9 paus ikonik Abydos, pemutar musik latar lokal, dan efek kedalaman *parallax*.
+ABYDOS // Marine Gallery L2D adalah simulasi web interaktif yang terinspirasi dari Memorial Lobby (Live2D) Takanashi Hoshino dari game Blue Archive. Dibangun 100% menggunakan HTML, CSS, dan Vanilla JavaScript tanpa framework eksternal, proyek ini menghadirkan dinding kaca akuarium raksasa yang hidup dengan fisika renang paus, ekspresi karakter yang responsif, musik latar lokal, serta efek kedalaman parallax 2.5D.
 
----
+✨ Fitur Utama
 
-## ✨ Fitur Utama
+Fitur
 
-### 🎀 Pos Pengamatan Takanashi Hoshino
-* **Interaksi Headpat & Ekspresi Dinamis:** Klik atau tap Hoshino untuk memberi *headpat*, memicu animasi *squish*, perubahan ekspresi (`idle`, `happy`, `uhe~`, `surprised`, `sleep`), serta dialog acak.
-* **Sistem Auto-Sleep (10 Detik):** Jika dibiarkan tanpa interaksi selama 10 detik, Hoshino akan tertidur (`Zzz...`) dan volume BGM otomatis mengecil agar suasana makin tenang. Ketuk kaca, beri pakan, atau sentuh Hoshino untuk membangunkannya.
-* **Reaksi Pengamat Otomatis:** Hoshino akan mencondongkan badan ke arah kaca saat kamu menjatuhkan pelet pakan atau saat paus berbalik arah di dekatnya.
+Deskripsi
 
-### 🌊 Ekosistem Akuarium & 9 Paus Tetap Abydos
-* **Beri Makan Paus (Tap Air):** Klik di mana saja pada area air untuk menjatuhkan pelet pakan. Paus terdekat akan berenang mengejar pelet, memakannya dengan efek hati (`♥`), dan menambah skor `PAKAN`.
-* **Ketuk Kaca & Siluet Raksasa:** Gunakan panel kontrol bawah untuk mengetuk kaca (membuat seluruh paus kaget dan berenang cepat) atau memanggil siluet paus raksasa yang melintas di balik kabut biru.
-* **Anti-Tumpuk & Dua Lapisan Kedalaman:** Kesembilan paus dibagi ke lapisan depan (*front*) dan belakang (*back*) dengan algoritma *soft-separation* agar berenang menyebar secara natural.
+🎀 Interaksi Hoshino
 
-### 🎵 Pemutar BGM Lokal & Kontrol Mute
-* **Integrasi HTML5 Audio (`./assets/audio/bgm.mp3`):** Musik latar otomatis mulai diputar saat interaksi pertama di halaman, dilengkapi tombol mute/unmute (`🔊` / `🔇`) di header yang menyimpan preferensi pengguna ke `localStorage`.
-* **Auto-Pause Saat Tab Disembunyikan:** Pemutaran audio otomatis dijeda ketika tab browser berpindah agar hemat baterai di HP.
+Klik/tap Hoshino untuk memberi headpat dengan animasi squish, 5 ekspresi wajah dinamis (idle, happy, uhe~, surprised, sleep), dan dialog acak.
 
-### 📱 Parallax 2.5D & Responsif Desktop–Mobile
-* **Mouse & Gyroscope Parallax:** Lapisan cahaya permukaan (*caustics*), siluet raksasa, paus, dan gelembung bergerak dinamis mengikuti kursor mouse di PC atau kemiringan HP (*gyroscope*).
-* **Layout Adaptif:**
-  * **Desktop:** Tampilan *side-by-side* — Dek observasi Hoshino di kiri, dinding kaca akuarium di kanan.
-  * **Mobile (`≤ 768px`):** Akuarium di atas dan panel Hoshino bertransformasi menjadi kartu *bust-up* ala **MomoTalk** di bawah.
+💤 Sistem Auto-Sleep
 
----
+Hoshino akan tertidur (Zzz...) jika dibiarkan selama 10 detik dan volume BGM otomatis mengecil. Ketuk kaca atau beri pakan untuk membangunkannya.
 
-## 🐳 Daftar 9 Paus Abydos (Bisa Diklik!)
+🐟 Pemberian Pakan & Fisika
 
-Setiap paus di dalam tangki memiliki profil, partikel, dan animasi reaksi unik saat kamu mengklik atau mengetuknya langsung:
+Tap di area air mana saja untuk menjatuhkan pelet. Paus terdekat akan mengejar pelet, memakannya dengan efek hati (♥), dan menambah skor PAKAN.
 
-| Karakter Paus | Simbol | Reaksi Spesifik Saat Diklik |
-| :--- | :---: | :--- |
-| **Paus Shiroko** | `❄` | Berputar 360° dengan tenang di dalam air. |
-| **Paus Ayane** | `✦` | Kacamata merah berkilat sambil mengawasi anggaran. |
-| **Paus Serika** | `!` | Kaget, berbalik arah seketika, dan kabur ngebut (*speed boost*). |
-| **Paus Nonomi** | `♥` | Bergoyang ramah memancarkan aura hangat. |
-| **Paus Yume (Arwah)** | `✧` | Berkedip transparan memancarkan partikel arwah warna *mint*. |
-| **Paus Berkacamata** | `✦` | Bergoyang pamer gaya dengan kacamata biru. |
-| **Paus Mungil** | `○` | Melompat kaget dengan ekspresi lincah. |
-| **Paus Pink** | `♥` | Bergoyang manja memancarkan partikel hati. |
-| **Paus Royal** | `♛` | Berputar anggun layaknya bangsawan laut bertopi. |
+🌊 Kaca & Siluet Raksasa
 
----
+Ketuk kaca untuk membuat seluruh paus kaget dan melesat cepat, atau panggil siluet paus raksasa di balik kabut biru akuarium.
 
-## 📂 Struktur Folder Proyek
+🧭 Parallax 2.5D
 
-Pastikan struktur direktori dan nama file aset sesuai agar gambar dan BGM termuat sempurna:
+Lapisan cahaya air (caustics), siluet, paus, dan gelembung bergerak mengikuti kursor mouse (PC) maupun sensor kemiringan gyroscope (HP).
 
-```text
+📱 Adaptif Desktop & Mobile
+
+Tampilan side-by-side di PC, dan otomatis berubah menjadi kartu bust-up ala MomoTalk di layar HP (≤ 768px).
+
+🐳 Ensiklopedia 9 Paus Abydos
+
+Setiap paus di dalam tangki memiliki sistem anti-tumpuk (soft-separation) dan dapat diklik langsung untuk memicu reaksi unik:
+
+Karakter Paus
+
+Partikel
+
+Reaksi Spesifik Saat Diklik
+
+Paus Shiroko
+
+❄
+
+Berputar 360° dengan tenang di dalam air.
+
+Paus Ayane
+
+✦
+
+Kacamata merah berkilat sambil mengawasi anggaran.
+
+Paus Serika
+
+!
+
+Kaget, berbalik arah seketika, dan kabur ngebut (speed boost).
+
+Paus Nonomi
+
+♥
+
+Bergoyang ramah memancarkan aura hangat.
+
+Paus Yume (Arwah)
+
+✧
+
+Berkedip transparan memancarkan partikel arwah warna mint.
+
+Paus Berkacamata
+
+✦
+
+Bergoyang pamer gaya dengan kacamata biru.
+
+Paus Mungil
+
+○
+
+Melompat kaget dengan gerakan lincah.
+
+Paus Pink
+
+♥
+
+Bergoyang manja memancarkan partikel hati.
+
+Paus Royal
+
+♛
+
+Berputar anggun layaknya bangsawan laut bertopi.
+
+📂 Struktur Direktori
+
+Pastikan susunan folder dan nama file aset sesuai agar gambar preview, ekspresi Hoshino, dan BGM termuat sempurna:
+
 abydos-marine-gallery/
-├── index.html               # Struktur utama stage akuarium, HUD & MomoTalk panel
-├── style.css                # Styling L2D, keyframes animasi, parallax & layout responsif
-├── app.js                   # Engine renang paus, pemutar BGM lokal, parallax & interaksi
+├── index.html               # Struktur stage akuarium, HUD & MomoTalk card
+├── style.css                # Styling L2D, keyframes air, parallax & layout responsif
+├── app.js                   # Engine renang paus, BGM lokal, parallax & interaksi
 ├── README.md                # Dokumentasi proyek
 └── assets/
+    ├── preview.png          # Screenshot tampilan web untuk preview README
     ├── Hoshino_00.png       # Ekspresi Idle (Default)
     ├── Hoshino_01.png       # Ekspresi Happy / Senyum
     ├── Hoshino_03.png       # Ekspresi Uhe~
@@ -77,74 +121,41 @@ abydos-marine-gallery/
     └── audio/
         └── bgm.mp3          # Musik latar lokal galeri akuarium
 
-```
 
----
+🚀 Cara Menjalankan
 
-## 🚀 Cara Menjalankan Proyek
+Jalankan proyek menggunakan server lokal (local HTTP server) agar pemuatan aset gambar, audio BGM, dan sensor gyroscope berjalan lancar:
 
-Jalankan proyek melalui server lokal (*local HTTP server*) agar pemuatan aset gambar, BGM lokal, dan sensor perangkat berjalan optimal:
+Via VS Code Live Server (Rekomendasi):
+Buka folder proyek di VS Code ➔ klik kanan index.html ➔ pilih Open with Live Server.
 
-### Opsi 1: Menggunakan VS Code Live Server (Paling Praktis)
+Via Python:
 
-1. Buka folder proyek ini di **Visual Studio Code**.
-2. Install ekstensi **Live Server** (oleh Ritwick Dey).
-3. Klik kanan pada file `index.html`, lalu pilih **Open with Live Server**.
-
-### Opsi 2: Menggunakan Python
-
-Buka terminal di dalam folder root proyek, lalu jalankan:
-
-```bash
 python -m http.server 8080
 
-```
 
-Buka browser dan akses `http://localhost:8080`.
+Lalu buka http://localhost:8080 di browser.
 
-### Opsi 3: Menggunakan Node.js (`npx`)
+Via Node.js:
 
-```bash
 npx serve .
 
-```
 
-> **Catatan:** Klik atau tap di mana saja pada halaman saat pertama kali dibuka untuk memulai pemutaran BGM lokal dan mengaktifkan izin sensor *gyroscope* pada perangkat iOS.
+Catatan: Lakukan satu kali klik/tap di mana saja pada halaman saat pertama dibuka untuk memulai pemutaran BGM lokal dan mengaktifkan izin gyroscope di iOS.
 
----
+🎵 Kustomisasi Audio Lokal
 
-## 🎵 Kustomisasi BGM & Voice Line Lokal
+Untuk mengganti musik latar atau menambahkan voice line Hoshino, letakkan file audio di dalam assets/audio/ dan daftarkan pada objek LOCAL_AUDIO di app.js:
 
-Kamu bisa mengganti musik latar atau menambahkan *voice line* Hoshino pada objek `LOCAL_AUDIO` di `app.js`:
-
-1. **Mengganti BGM:** Simpan file MP3 favoritmu dengan nama `bgm.mp3` di dalam folder `assets/audio/`.
-2. **Menambahkan Voice Line Hoshino:** Letakkan file audio di `assets/audio/` lalu daftarkan path-nya di `app.js`:
-```javascript
 const LOCAL_AUDIO = {
   bgm: './assets/audio/bgm.mp3',
   headpat: './assets/audio/hoshino_headpat.mp3',
   uhe: './assets/audio/hoshino_uhe.mp3',
 };
 
-```
 
+📜 Kredit & Lisensi
 
+Takanashi Hoshino dan seluruh elemen Abydos High School adalah hak cipta milik NEXON Games & Yostar (Blue Archive).
 
----
-
-## 🛠️ Teknologi yang Digunakan
-
-* **HTML5** — Struktur semantik HUD, *layered stage*, elemen `<audio>`, dan aksesibilitas (`ARIA`).
-* **CSS3** — CSS Custom Properties (`--px`, `--py`), Grid & Flexbox adaptif, `@keyframes` animasi air, serta dukungan `prefers-reduced-motion`.
-* **JavaScript (ES6+)** — `requestAnimationFrame` *physics loop*, *SVG inline rendering*, `localStorage` *state persistence*, dan `DeviceOrientationEvent`.
-
----
-
-## 📜 Kredit & Lisensi
-
-* Karakter **Takanashi Hoshino** dan elemen dunia **Abydos High School** merupakan hak cipta dari **NEXON Games & Yostar** (*Blue Archive*).
-* Proyek ini dibuat sebagai karya penggemar (*fan-project*) non-komersial untuk eksplorasi desain antarmuka interaktif berbasis web.
-
-```
-
-```
+Dibuat sebagai fan-project non-komersial untuk eksplorasi desain antarmuka web interaktif.
