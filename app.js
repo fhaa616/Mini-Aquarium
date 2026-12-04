@@ -328,3 +328,71 @@ tank.addEventListener('pointerdown', (e) => {
     resetIdleTimer();
   }
 });
+/* =========================================================
+   4. INTERAKSI COMPANION TAKANASHI HOSHINO
+   ========================================================= */
+function setHoshinoExpression(stateName, revertAfterMs = 0) {
+  clearTimeout(state.expressionTimer);
+  hoshinoSprite.src = HOSHINO_SPRITES[stateName] || HOSHINO_SPRITES.idle;
+
+  if (revertAfterMs > 0) {
+    state.expressionTimer = setTimeout(() => {
+      if (!state.isSleeping) {
+        hoshinoSprite.src = HOSHINO_SPRITES.idle;
+      }
+    }, revertAfterMs);
+  }
+}
+
+function showSpeech(text, durationMs = 3200) {
+  clearTimeout(state.speechTimer);
+  speechBubble.textContent = text;
+  speechBubble.classList.remove('hidden');
+
+  state.speechTimer = setTimeout(() => {
+    speechBubble.classList.add('hidden');
+  }, durationMs);
+}
+
+function resetIdleTimer() {
+  clearTimeout(state.idleTimer);
+  state.idleTimer = setTimeout(() => {
+    state.isSleeping = true;
+    setHoshinoExpression('sleep');
+    zzzIndicator.classList.remove('hidden');
+    speechBubble.classList.add('hidden');
+  }, 10000);
+}
+
+function wakeUpHoshino() {
+  state.isSleeping = false;
+  zzzIndicator.classList.add('hidden');
+  setHoshinoExpression('surprised', 1500);
+  showSpeech('Uwaa?! Eh, Sensei toh... ketiduran bentar aku~');
+  resetIdleTimer();
+}
+
+hoshinoDock.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+
+  if (state.isSleeping) {
+    wakeUpHoshino();
+    return;
+  }
+
+  // Animasi squishy headpat
+  hoshinoDock.classList.remove('headpat');
+  void hoshinoDock.offsetWidth;
+  hoshinoDock.classList.add('headpat');
+
+  state.headpatCount += 1;
+  headpatCountEl.textContent = state.headpatCount;
+  saveState();
+
+  const randomExpr = Math.random() > 0.35 ? 'happy' : 'uhe';
+  const randomQuote = HOSHINO_QUOTES[Math.floor(Math.random() * HOSHINO_QUOTES.length)];
+
+  setHoshinoExpression(randomExpr, 2200);
+  showSpeech(randomQuote, 3200);
+  resetIdleTimer();
+});
