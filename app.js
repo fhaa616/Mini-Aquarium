@@ -393,3 +393,322 @@ function updateWhales(timestamp) {
     w.inner.style.transform = `rotate(${tiltDeg.toFixed(1)}deg)`;
   });
 }
+/* =========================================================
+   4. SISTEM PEMBERIAN MAKAN & REAKSI PENGAMAT HOSHINO
+   ========================================================= */
+function triggerObserverLean() {
+  clearTimeout(state.watchTimer);
+  hoshinoRig.classList.add('watching-pellet');
+  state.watchTimer = setTimeout(() => {
+    hoshinoRig.classList.remove('watching-pellet');
+  }, 1800);
+}
+
+function triggerAutoObserverReaction() {
+  state.autoReactCooldown = 340;
+  const icons = ['♪', '✦', '♥'];
+  autoReactEl.textContent = icons[Math.floor(Math.random() * icons.length)];
+  autoReactEl.classList.remove('hidden');
+  triggerObserverLean();
+
+  setTimeout(() => {
+    autoReactEl.classList.add('hidden');
+  }, 1200);
+}
+
+function createRipple(x, y) {
+  const ripple = document.createElement('div');
+  ripple.className = 'ripple';
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  effectsLayer.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+function spawnHeart(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'heart-particle';
+  heart.textContent = '♥';
+  heart.style.left = `${x}px`;
+  heart.style.top = `${y}px`;
+  effectsLayer.appendChild(heart);
+  heart.addEventListener('animationend', () => heart.remove());
+}
+
+function spawnPellet(x, y) {
+  const el = document.createElement('div');
+  el.className = 'pellet';
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  effectsLayer.appendChild(el);
+
+  state.pellets.push({
+    id: Date.now() + Math.random(),
+    x,
+    y,
+    el,
+    claimedBy: null,
+    settledTime: 0,
+  });
+}
+
+function updatePellets() {
+  const floorY = tank.clientHeight - 28;
+
+  for (let i = state.pellets.length - 1; i >= 0; i--) {
+    const p = state.pellets[i];
+    if (p.y < floorY) {
+      p.y += 0.62;
+      p.el.style.top = `${p.y.toFixed(1)}px`;
+    } else {
+      p.settledTime += 1;
+      if (p.settledTime > 360) {
+        p.el.remove();
+        state.pellets.splice(i, 1);
+      }
+    }
+  }
+}
+
+function eatPellet(whale, pellet) {
+  const idx = state.pellets.indexOf(pellet);
+  if (idx !== -1) {
+    pellet.el.remove();
+    state.pellets.splice(idx, 1);
+  }
+  whale.targetPellet = null;
+
+  whale.inner.classList.remove('eating');
+  void whale.inner.offsetWidth;
+  whale.inner.classList.add('eating');
+
+  spawnHeart(pellet.x, pellet.y - 10);
+
+  state.pelletCount += 1;
+  pelletCountEl.textContent = state.pelletCount;
+  saveState();
+
+  if (!state.isSleeping) {
+    setHoshinoExpression('happy', 1400);
+  }
+}
+
+tank.addEventListener('pointerdown', (e) => {
+  const rect = tank.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  createRipple(x, y);
+  spawnPellet(x, y);
+
+  if (state.isSleeping) {
+    wakeUpHoshino();
+  } else {
+    triggerObserverLean();
+    resetIdleTimer();
+  }
+});
+
+/* =========================================================
+   5. INTERAKSI HOSHINO (HEADPAT & AUTO-SLEEP 10 DETIK)
+   ========================================================= */
+function setHoshinoExpression(stateName, revertAfterMs = 0) {
+  clearTimeout(state.expressionTimer);
+  hoshinoSprite.src = HOSHINO_SPRITES[stateName] || HOSHINO_SPRITES.idle;
+
+  if (revertAfterMs > 0) {
+    state.expressionTimer = setTimeout(() => {
+      if (!state.isSleeping) {
+        hoshinoSprite.src = HOSHINO_SPRITES.idle;
+      }
+    }, revertAfterMs);
+  }
+}
+
+function showSpeech(text, durationMs = 3400) {
+  clearTimeout(state.speechTimer);
+  speechBubble.textContent = text;
+  speechBubble.classList.remove('hidden');
+
+  state.speechTimer = setTimeout(() => {
+    speechBubble.classList.add('hidden');
+  }, durationMs);
+}
+
+function resetIdleTimer() {
+  clearTimeout(state.idleTimer);
+  state.idleTimer = setTimeout(() => {
+    state.isSleeping = true;
+    setHoshinoExpression('sleep');
+    zzzIndicator.classList.remove('hidden');
+    speechBubble.classList.add('hidden');
+  }, 10000);
+}
+
+function wakeUpHoshino() {
+  state.isSleeping = false;
+  zzzIndicator.classList.add('hidden');
+  setHoshinoExpression('surprised', 1500);
+  showSpeech('Uwaa?! Eh, Sensei toh... ketiduran bentar di depan kaca akuarium~');
+  resetIdleTimer();
+}
+
+hoshinoDock.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+
+  if (state.isSleeping) {
+    wakeUpHoshino();
+    return;
+  }
+
+  hoshinoDock.classList.remove('headpat');
+  void hoshinoDock.offsetWidth;
+  hoshinoDock.classList.add('headpat');
+
+  state.headpatCount += 1;
+  headpatCountEl.textContent = state.headpatCount;
+  saveState();
+
+  const randomExpr = Math.random() > 0.35 ? 'happy' : 'uhe';
+  const randomQuote = HOSHINO_QUOTES[Math.floor(Math.random() * HOSHINO_QUOTES.length)];
+
+  setHoshinoExpression(randomExpr, 2200);
+  showSpeech(randomQuote, 3400);
+  resetIdleTimer();
+});
+
+/* =========================================================
+   6. KONTROL GALERI, ALIRAN GELEMBUNG MIKRO & LOCALSTORAGE
+   ========================================================= */
+function saveState() {
+  localStorage.setItem(
+    'abydos_l2d_gallery_v1',
+    JSON.stringify({
+      pelletCount: state.pelletCount,
+      headpatCount: state.headpatCount,
+    })
+  );
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('abydos_l2d_gallery_v1'));
+    if (saved) {
+      state.pelletCount = Number(saved.pelletCount) || 0;
+      state.headpatCount = Number(saved.headpatCount) || 0;
+    }
+  } catch (_) {}
+
+  pelletCountEl.textContent = state.pelletCount;
+  headpatCountEl.textContent = state.headpatCount;
+}
+
+btnAddWhale.addEventListener('click', () => {
+  if (state.whales.length >= 8) {
+    showSpeech('Uhe~ udah penuh 8 paus di tangki nih, Sensei~');
+    return;
+  }
+
+  // Pilih varian paus yang jumlahnya paling sedikit agar semua 4 variasi muncul merata
+  const counts = WHALE_TYPES.map((t) => ({
+    type: t,
+    count: state.whales.filter((w) => w.type === t).length,
+  }));
+  counts.sort((a, b) => a.count - b.count);
+  const nextType = counts[0].type;
+
+  createWhale(nextType, true);
+  triggerObserverLean();
+  showSpeech('Ada paus varian baru berenang masuk~ uhe~');
+  resetIdleTimer();
+});
+
+btnTapGlass.addEventListener('click', () => {
+  aquariumFrame.classList.remove('shake');
+  void aquariumFrame.offsetWidth;
+  aquariumFrame.classList.add('shake');
+
+  state.dashTimer = 90;
+  state.whales.forEach((w) => {
+    w.hoverTimer = 0;
+    w.inner.classList.remove('dashing');
+    void w.inner.offsetWidth;
+    w.inner.classList.add('dashing');
+  });
+
+  state.isSleeping = false;
+  zzzIndicator.classList.add('hidden');
+  setHoshinoExpression('surprised', 1800);
+  showSpeech('Hyaa?! Jangan diketok kenceng-kenceng kacanya, Sensei~');
+  resetIdleTimer();
+});
+
+btnSummonGiant.addEventListener('click', () => {
+  if (state.giantWhale) {
+    showSpeech('Itu siluet paus raksasanya masih lewat di belakang kaca, Sensei~');
+    return;
+  }
+  spawnGiantSilhouette();
+  triggerObserverLean();
+  showSpeech('Waaah... paus raksasanya muncul di balik kabut biru~');
+  resetIdleTimer();
+});
+
+// Aliran Gelembung Mikro L2D dari beberapa titik ventilasi bawah
+const BUBBLE_VENTS = [14, 38, 64, 86];
+
+function spawnMicroBubbleStream() {
+  const ventX = BUBBLE_VENTS[Math.floor(Math.random() * BUBBLE_VENTS.length)];
+  const bubble = document.createElement('div');
+  bubble.className = 'micro-bubble';
+
+  const size = 2.5 + Math.random() * 4.5;
+  bubble.style.width = `${size}px`;
+  bubble.style.height = `${size}px`;
+  bubble.style.left = `calc(${ventX}% + ${(Math.random() - 0.5) * 26}px)`;
+  bubble.style.animationDuration = `${4.2 + Math.random() * 2.8}s`;
+
+  bubblesLayer.appendChild(bubble);
+  bubble.addEventListener('animationend', () => bubble.remove());
+}
+
+function initMarineSnow() {
+  for (let i = 0; i < 18; i++) {
+    const speck = document.createElement('div');
+    speck.className = 'marine-snow';
+    speck.style.left = `${Math.random() * 96}%`;
+    speck.style.top = `${10 + Math.random() * 78}%`;
+    speck.style.animationDelay = `${Math.random() * 5}s`;
+    bubblesLayer.appendChild(speck);
+  }
+}
+
+function gameLoop(timestamp) {
+  updateGiantSilhouette();
+  updateWhales(timestamp);
+  updatePellets();
+  requestAnimationFrame(gameLoop);
+}
+
+function init() {
+  loadState();
+  initMarineSnow();
+
+  // Mulai dengan 3 variasi paus berbeda + siluet raksasa di latar belakang
+  createWhale('cool', false);
+  createWhale('smol', false);
+  createWhale('pink', false);
+  spawnGiantSilhouette();
+
+  setInterval(spawnMicroBubbleStream, 320);
+  setInterval(() => {
+    if (!state.giantWhale && Math.random() > 0.4) {
+      spawnGiantSilhouette();
+    }
+  }, 18000);
+
+  resetIdleTimer();
+  requestAnimationFrame(gameLoop);
+}
+
+init();
