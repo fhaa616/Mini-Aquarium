@@ -7,31 +7,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Shared SVG Gradients untuk Variasi Paus -->
-  <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
-    <defs>
-      <linearGradient id="whalePeriwinkleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#7B9CE0" />
-        <stop offset="55%" stop-color="#6282BE" />
-        <stop offset="100%" stop-color="#4866A1" />
-      </linearGradient>
-      <linearGradient id="whalePinkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#F9A8D4" />
-        <stop offset="55%" stop-color="#F472B6" />
-        <stop offset="100%" stop-color="#DB2777" />
-      </linearGradient>
-      <linearGradient id="whaleRoyalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#60A5FA" />
-        <stop offset="55%" stop-color="#3B6BC6" />
-        <stop offset="100%" stop-color="#1E40AF" />
-      </linearGradient>
-      <linearGradient id="whaleBellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#FFFFFF" />
-        <stop offset="100%" stop-color="#E2E8F0" />
-      </linearGradient>
-    </defs>
-  </svg>
-
   <main class="gallery-shell">
     <!-- Top HUD Bar Minimalis Ala Blue Archive -->
     <header class="gallery-header">
@@ -52,12 +27,17 @@
       </div>
     </header>
 
-<!-- Stage Utama: Dek Observasi Hoshino (Kiri) + Kaca Akuarium (Kanan) -->
+    <!-- Stage Utama: Dek Observasi Hoshino (Kiri) + Kaca Akuarium (Kanan) -->
     <section class="l2d-stage">
       <!-- Dek Observasi Hoshino di Sisi Kiri Luar Kaca -->
       <aside class="observer-lounge" aria-label="Pos Pengamatan Takanashi Hoshino">
         <div class="lounge-inner">
           <div class="lounge-tag">OBSERVER // HOSHINO</div>
+
+          <div id="speech-bubble" class="speech-bubble">
+            <span class="speaker-name">Takanashi Hoshino</span>
+            <p id="speech-text">Uhe~ tenang banget suasananya di depan kaca akuarium...</p>
+          </div>
 
           <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
             <div id="auto-react" class="auto-react hidden">♪</div>
@@ -72,11 +52,6 @@
                   draggable="false"
                 />
               </div>
-            </div>
-
-            <div id="speech-bubble" class="speech-bubble">
-              <span class="speaker-name">Takanashi Hoshino</span>
-              <p id="speech-text">Uhe~ tenang banget suasananya di depan kaca akuarium...</p>
             </div>
           </div>
 
@@ -118,9 +93,6 @@
 
     <!-- Panel Kontrol Taktil -->
     <footer class="control-deck">
-      <button id="btn-add-whale" class="tactical-btn btn-cyan" type="button">
-        <span>+ Tambah Paus (<strong id="whale-count">3</strong>/8)</span>
-      </button>
       <button id="btn-tap-glass" class="tactical-btn btn-pink" type="button">
         <span>Ketuk Kaca</span>
       </button>
