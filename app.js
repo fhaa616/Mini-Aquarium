@@ -1,5 +1,5 @@
 /* =========================================================
-   1. KONFIGURASI ASET HOSHINO & 4 VARIASI PAUS L2D
+   1. KONFIGURASI ASET HOSHINO & 9 VARIASI PAUS ABYDOS
    ========================================================= */
 const HOSHINO_SPRITES = {
   idle: './assets/Hoshino_00.png',
@@ -11,17 +11,27 @@ const HOSHINO_SPRITES = {
 
 const HOSHINO_QUOTES = [
   'Uhe~ tenang banget suasananya di depan kaca akuarium...',
-  'Lihat deh Sensei, bayangan paus raksasanya lewat pelan banget...',
+  'Paus yang mirip Shiroko sama Serika lagi patroli di dalam air tuh~',
+  'Eh, paus warna mint yang melayang transparan itu... mirip Yume-senpai ya~',
   'Jangan dipaksain terus ngodingnya, duduk santai bentar di sini~',
-  'Paus yang pink sama yang pakai kacamata akur banget ya~ uhe~',
-  'Kalau ngantuk tinggal senderan aja, suara airnya bikin adem...',
+  'Paus berkacamata sama paus Nonomi akur banget berenangnya~ uhe~',
   'Makasih udah nemenin aku mantengin paus-paus ini, Sensei~',
 ];
 
-const WHALE_TYPES = ['cool', 'smol', 'pink', 'royal'];
+const WHALE_TYPES = [
+  'cool',
+  'smol',
+  'pink',
+  'royal',
+  'shiroko',
+  'ayane',
+  'serika',
+  'nonomi',
+  'yume',
+];
 
 const WHALE_SVGS = {
-  // Varian 1: Paus Kacamata & Ban Polkadot (Referensi Hoshino Swimsuit)
+  // 1. Paus Kacamata & Ban Polkadot (Hoshino Swimsuit)
   cool: `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 130" class="whale-svg whale-cool">
       <ellipse cx="44" cy="66" rx="14" ry="25" fill="#0284C7" stroke="#1E293B" stroke-width="2.5" />
@@ -53,7 +63,7 @@ const WHALE_SVGS = {
     </svg>
   `,
 
-  // Varian 2: Paus Peluk Kecil (Referensi Paus yang Dipeluk Hoshino)
+  // 2. Paus Peluk Kecil
   smol: `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 185 120" class="whale-svg whale-smol">
       <path d="M 32 58 C 17 44, 6 40, 3 46 C 1 51, 11 58, 19 62 C 10 67, 2 74, 5 79 C 9 84, 19 76, 33 66 Z" fill="#5372AD" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
@@ -67,16 +77,14 @@ const WHALE_SVGS = {
     </svg>
   `,
 
-  // Varian 3: Paus Pink Sakura (Palet Rambut Hoshino + Jepit Cyan)
+  // 3. Paus Pink Sakura
   pink: `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 125" class="whale-svg whale-pink">
       <path d="M 32 60 C 17 46, 6 42, 3 48 C 1 53, 11 60, 19 64 C 10 69, 2 76, 5 81 C 9 86, 19 78, 33 68 Z" fill="#DB2777" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
       <path d="M 30 64 C 30 35, 70 24, 118 26 C 156 28, 178 44, 178 66 C 178 87, 154 101, 110 101 C 66 101, 30 87, 30 64 Z" fill="url(#whalePinkGrad)" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round" />
       <path d="M 36 76 C 66 84, 138 84, 176 74 C 172 91, 148 101, 110 101 C 70 101, 42 91, 36 76 Z" fill="#FFF1F2" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round" />
-      <!-- Jepit Rambut / Mahkota Mini Cyan -->
       <ellipse cx="122" cy="27" rx="14" ry="4.5" transform="rotate(-10 122 27)" fill="none" stroke="#38BDF8" stroke-width="3" />
       <path d="M 170 71 C 179 74, 184 80, 178 84 C 173 86, 167 81, 166 76 Z" fill="#DB2777" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" />
-      <!-- Mata Garis Tidur & Pipi Merona -->
       <rect x="122" y="57" width="12" height="4.5" rx="2.2" fill="#1E293B" />
       <rect x="154" y="58" width="12" height="4.5" rx="2.2" fill="#1E293B" />
       <ellipse cx="116" cy="65" rx="5" ry="2.6" fill="#F43F5E" opacity="0.55" />
@@ -85,15 +93,13 @@ const WHALE_SVGS = {
     </svg>
   `,
 
-  // Varian 4: Paus Pelaut Biru + Topi Abydos & Semburan Air
+  // 4. Paus Pelaut Abydos
   royal: `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 135" class="whale-svg whale-royal">
-      <!-- Semburan Air di Atas -->
       <path d="M 118 24 Q 112 10 104 14 M 122 24 Q 128 10 136 14" fill="none" stroke="#BAE6FD" stroke-width="2.6" stroke-linecap="round" />
       <path d="M 34 68 C 19 54, 8 50, 5 56 C 3 61, 13 68, 21 72 C 12 77, 4 84, 7 89 C 11 94, 21 86, 35 76 Z" fill="#1E40AF" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
       <path d="M 32 72 C 32 42, 72 31, 122 33 C 160 35, 184 51, 184 74 C 184 96, 158 110, 114 110 C 70 110, 32 96, 32 72 Z" fill="url(#whaleRoyalGrad)" stroke="#1E293B" stroke-width="2.7" stroke-linejoin="round" />
       <path d="M 38 85 C 68 93, 142 93, 182 83 C 178 100, 154 110, 114 110 C 74 110, 44 100, 38 85 Z" fill="url(#whaleBellyGrad)" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
-      <!-- Topi Pelaut Mini Abydos -->
       <g transform="rotate(8 142 34)">
         <ellipse cx="142" cy="34" rx="16" ry="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" />
         <rect x="131" y="27" width="22" height="6" rx="2" fill="#1E3A8A" />
@@ -103,6 +109,151 @@ const WHALE_SVGS = {
       <rect x="158" y="67" width="12.5" height="4.6" rx="2.3" fill="#1E293B" />
       <path d="M 141 74 Q 145 79 149 74.5 Q 153 79 157 74" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" />
       <path d="M 104 83 C 96 99, 80 103, 76 98 C 73 93, 84 82, 94 79 Z" fill="#3B6BC6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `,
+
+  // 5. Paus Sunaookami Shiroko
+  shiroko: `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 135" class="whale-svg whale-shiroko">
+      <g transform="rotate(-6 135 16)">
+        <ellipse cx="135" cy="16" rx="22" ry="5.5" fill="none" stroke="#38BDF8" stroke-width="3.2" />
+        <ellipse cx="135" cy="16" rx="13" ry="3" fill="none" stroke="#BAE6FD" stroke-width="1.8" />
+        <line x1="110" y1="16" x2="117" y2="16" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="153" y1="16" x2="160" y2="16" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+      <path d="M 114 42 L 112 22 L 128 36 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 116 39 L 115 27 L 124 36 Z" fill="#FFFFFF" />
+      <path d="M 146 42 L 154 22 L 160 40 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 149 39 L 153 27 L 157 38 Z" fill="#FFFFFF" />
+      <path d="M 36 72 C 20 56, 8 52, 5 58 C 2 64, 13 71, 22 76 C 12 81, 3 88, 7 94 C 11 99, 22 90, 37 80 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M 35 76 C 35 45, 76 34, 126 36 C 166 38, 188 54, 188 78 C 188 100, 162 114, 118 114 C 72 114, 35 100, 35 76 Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.7" stroke-linejoin="round" />
+      <path d="M 41 88 C 74 96, 146 96, 186 86 C 181 104, 156 114, 118 114 C 76 114, 47 104, 41 88 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 96 40 C 106 58, 106 92, 95 112 L 108 113 C 118 92, 118 58, 109 39 Z" fill="#22D3EE" stroke="#1E293B" stroke-width="2.3" stroke-linejoin="round" />
+      <line x1="101" y1="62" x2="113" y2="62" stroke="#0284C7" stroke-width="2.2" />
+      <line x1="100" y1="86" x2="112" y2="86" stroke="#0284C7" stroke-width="2.2" />
+      <g stroke="#0EA5E9" stroke-width="2.6" stroke-linecap="round">
+        <line x1="121" y1="47" x2="128" y2="54" />
+        <line x1="128" y1="47" x2="121" y2="54" />
+      </g>
+      <circle cx="137" cy="69" r="6" fill="#0284C7" stroke="#1E293B" stroke-width="2" />
+      <circle cx="137" cy="70" r="3.5" fill="#38BDF8" />
+      <circle cx="135.5" cy="67.5" r="1.8" fill="#FFFFFF" />
+      <circle cx="168" cy="70" r="6" fill="#0284C7" stroke="#1E293B" stroke-width="2" />
+      <circle cx="168" cy="71" r="3.5" fill="#38BDF8" />
+      <circle cx="166.5" cy="68.5" r="1.8" fill="#FFFFFF" />
+      <path d="M 148 78 Q 152 83 156 78.5 Q 160 83 164 78" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M 102 88 C 93 104, 77 109, 73 103 C 69 97, 81 86, 92 83 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `,
+
+  // 6. Paus Okusora Ayane
+  ayane: `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 135" class="whale-svg whale-ayane">
+      <g transform="rotate(-5 136 16)">
+        <ellipse cx="136" cy="16" rx="23" ry="5.5" fill="none" stroke="#EF4444" stroke-width="3" />
+        <circle cx="124" cy="16" r="2.2" fill="#EF4444" />
+        <circle cx="148" cy="16" r="2.2" fill="#EF4444" />
+      </g>
+      <path d="M 36 72 C 20 56, 8 52, 5 58 C 2 64, 13 71, 22 76 C 12 81, 3 88, 7 94 C 11 99, 22 90, 37 80 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M 35 76 C 35 45, 76 34, 126 36 C 166 38, 188 54, 188 78 C 188 100, 162 114, 118 114 C 72 114, 35 100, 35 76 Z" fill="#334155" stroke="#0F172A" stroke-width="2.7" stroke-linejoin="round" />
+      <path d="M 41 88 C 74 96, 146 96, 186 86 C 181 104, 156 114, 118 114 C 76 114, 47 104, 41 88 Z" fill="#FEF3C7" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 116 64 L 101 59 L 114 71 Z" fill="#FDE68A" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M 122 46 L 116 42 L 119 49 L 115 53 L 123 50 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6" />
+      <circle cx="137" cy="69" r="5.5" fill="#B45309" />
+      <circle cx="137" cy="70" r="3.5" fill="#FBBF24" />
+      <circle cx="135.5" cy="67.5" r="1.6" fill="#FFFFFF" />
+      <circle cx="168" cy="70" r="5.5" fill="#B45309" />
+      <circle cx="168" cy="71" r="3.5" fill="#FBBF24" />
+      <circle cx="166.5" cy="68.5" r="1.6" fill="#FFFFFF" />
+      <g fill="none" stroke="#DC2626" stroke-width="2.8">
+        <rect x="126" y="61" width="21" height="15" rx="5" />
+        <rect x="158" y="62" width="21" height="15" rx="5" />
+        <path d="M 147 68 Q 152.5 65 158 68" />
+      </g>
+      <path d="M 149 81 Q 153.5 85 158 81" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" />
+      <path d="M 105 88 C 96 104, 80 109, 76 103 C 72 97, 84 86, 95 83 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `,
+
+  // 7. Paus Kuromi Serika
+  serika: `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 135" class="whale-svg whale-serika">
+      <g transform="rotate(-7 136 16)">
+        <ellipse cx="136" cy="16" rx="22" ry="5.5" fill="none" stroke="#EC4899" stroke-width="3" />
+        <ellipse cx="136" cy="16" rx="10" ry="2.5" fill="none" stroke="#F472B6" stroke-width="2" />
+        <line x1="110" y1="16" x2="118" y2="16" stroke="#EC4899" stroke-width="2.4" />
+        <line x1="154" y1="16" x2="162" y2="16" stroke="#EC4899" stroke-width="2.4" />
+      </g>
+      <path d="M 115 42 L 114 23 L 129 36 Z" fill="#1E1B4B" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 117 39 L 117 28 L 125 36 Z" fill="#FFFFFF" />
+      <path d="M 146 42 L 154 23 L 160 40 Z" fill="#1E1B4B" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M 149 39 L 153 28 L 157 38 Z" fill="#FFFFFF" />
+      <path d="M 36 72 C 16 52, 4 48, 2 55 C 0 61, 12 69, 22 75 C 10 82, 2 92, 6 98 C 11 103, 22 91, 37 80 Z" fill="#312E81" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+      <circle cx="34" cy="75" r="4" fill="#22D3EE" stroke="#0F172A" stroke-width="1.8" />
+      <path d="M 35 76 C 35 45, 76 34, 126 36 C 166 38, 188 54, 188 78 C 188 100, 162 114, 118 114 C 72 114, 35 100, 35 76 Z" fill="#2E2A5B" stroke="#0F172A" stroke-width="2.7" stroke-linejoin="round" />
+      <path d="M 41 88 C 74 96, 146 96, 186 86 C 181 104, 156 114, 118 114 C 76 114, 47 104, 41 88 Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" />
+      <circle cx="137" cy="70" r="5.8" fill="#BE123C" stroke="#0F172A" stroke-width="2" />
+      <circle cx="137" cy="71" r="3.4" fill="#FB7185" />
+      <circle cx="135.5" cy="68.5" r="1.7" fill="#FFFFFF" />
+      <line x1="131" y1="61" x2="143" y2="64" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="168" cy="71" r="5.8" fill="#BE123C" stroke="#0F172A" stroke-width="2" />
+      <circle cx="168" cy="72" r="3.4" fill="#FB7185" />
+      <circle cx="166.5" cy="69.5" r="1.7" fill="#FFFFFF" />
+      <line x1="174" y1="62" x2="162" y2="65" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M 148 80 Q 152.5 76 157 80 Q 160 82 163 79" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" />
+      <path d="M 105 88 C 96 104, 80 109, 76 103 C 72 97, 84 86, 95 83 Z" fill="#312E81" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `,
+
+  // 8. Paus Izayoi Nonomi
+  nonomi: `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 135" class="whale-svg whale-nonomi">
+      <g transform="rotate(-4 136 16)">
+        <ellipse cx="136" cy="16" rx="20" ry="5" fill="none" stroke="#84CC16" stroke-width="3.2" />
+        <ellipse cx="108" cy="12" rx="5.5" ry="2.6" transform="rotate(-22 108 12)" fill="#A3E635" stroke="#365314" stroke-width="1.4" />
+        <ellipse cx="164" cy="12" rx="5.5" ry="2.6" transform="rotate(22 164 12)" fill="#A3E635" stroke="#365314" stroke-width="1.4" />
+      </g>
+      <circle cx="112" cy="40" r="9.5" fill="#FDE68A" stroke="#422006" stroke-width="2.4" />
+      <path d="M 105 45 L 101 51 M 109 47 L 107 53" stroke="#422006" stroke-width="2" stroke-linecap="round" />
+      <path d="M 36 72 C 20 56, 8 52, 5 58 C 2 64, 13 71, 22 76 C 12 81, 3 88, 7 94 C 11 99, 22 90, 37 80 Z" fill="#FCD34D" stroke="#422006" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M 35 76 C 35 45, 76 34, 126 36 C 166 38, 188 54, 188 78 C 188 100, 162 114, 118 114 C 72 114, 35 100, 35 76 Z" fill="#FEF08A" stroke="#422006" stroke-width="2.7" stroke-linejoin="round" />
+      <path d="M 41 88 C 74 96, 146 96, 186 86 C 181 104, 156 114, 118 114 C 76 114, 47 104, 41 88 Z" fill="#FFFFFF" stroke="#422006" stroke-width="2.4" stroke-linejoin="round" />
+      <circle cx="137" cy="69" r="6.2" fill="#15803D" stroke="#422006" stroke-width="2" />
+      <circle cx="137" cy="70" r="3.8" fill="#4ADE80" />
+      <circle cx="135.5" cy="67.5" r="1.9" fill="#FFFFFF" />
+      <circle cx="168" cy="70" r="6.2" fill="#15803D" stroke="#422006" stroke-width="2" />
+      <circle cx="168" cy="71" r="3.8" fill="#4ADE80" />
+      <circle cx="166.5" cy="68.5" r="1.9" fill="#FFFFFF" />
+      <ellipse cx="128" cy="77" rx="5" ry="2.6" fill="#FDA4AF" opacity="0.7" />
+      <ellipse cx="176" cy="78" rx="5" ry="2.6" fill="#FDA4AF" opacity="0.7" />
+      <path d="M 148 78 Q 153 86 159 78 Z" fill="#F43F5E" stroke="#422006" stroke-width="2" stroke-linejoin="round" />
+      <path d="M 105 88 C 96 104, 80 109, 76 103 C 72 97, 84 86, 95 83 Z" fill="#FDE047" stroke="#422006" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `,
+
+  // 9. Paus Kuchinashi Yume (Versi Agak Arwah / Ghost Spirit)
+  yume: `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 135" class="whale-svg whale-yume">
+      <g filter="url(#ghostGlow)">
+        <g transform="rotate(-5 138 14)">
+          <ellipse cx="138" cy="14" rx="23" ry="5.5" fill="none" stroke="#FDE047" stroke-width="2.8" opacity="0.9" />
+          <polygon points="138,10 148,14 138,18 128,14" fill="none" stroke="#FEF08A" stroke-width="1.6" />
+        </g>
+        <path d="M 134 36 C 126 16, 102 18, 104 34 C 105 42, 114 45, 118 41" fill="none" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" />
+        <path d="M 24 44 C 24 38, 28 35, 29 32 C 30 35, 34 38, 34 44 C 34 48, 24 48, 24 44 Z" fill="#FEF08A" opacity="0.85" />
+        <path d="M 48 106 C 48 101, 51 99, 52 96 C 53 99, 56 101, 56 106 C 56 109, 48 109, 48 106 Z" fill="#A7F3D0" opacity="0.8" />
+        <path d="M 6 76 C 18 66, 28 74, 38 64 C 52 44, 86 34, 130 36 C 168 38, 190 54, 190 77 C 190 99, 164 112, 120 112 C 84 112, 54 102, 36 90 C 24 83, 14 90, 4 82 C 12 80, 14 77, 6 76 Z" fill="url(#yumeGhostGrad)" stroke="#34D399" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M 52 88 C 82 95, 148 95, 188 85 C 183 102, 158 112, 120 112 C 86 112, 62 103, 52 88 Z" fill="#FFFFFF" opacity="0.65" />
+        <g transform="rotate(-18 114 78)">
+          <rect x="107" y="75" width="14" height="5.5" rx="2" fill="#FDE68A" stroke="#D97706" stroke-width="1.2" />
+          <rect x="112" y="75.5" width="4" height="4.5" fill="#FEF3C7" />
+        </g>
+        <path d="M 131 69 Q 137 62 143 69" fill="none" stroke="#065F46" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M 162 70 Q 168 63 174 70" fill="none" stroke="#065F46" stroke-width="2.6" stroke-linecap="round" />
+        <ellipse cx="128" cy="76" rx="5" ry="2.5" fill="#FDA4AF" opacity="0.65" />
+        <path d="M 148 76 Q 153.5 85 159 76 Z" fill="#FB7185" stroke="#065F46" stroke-width="2" stroke-linejoin="round" />
+        <path d="M 106 87 C 98 102, 82 106, 78 101 C 75 96, 86 85, 96 82 Z" fill="#A7F3D0" stroke="#34D399" stroke-width="2" stroke-linejoin="round" opacity="0.85" />
+      </g>
     </svg>
   `,
 };
@@ -128,6 +279,7 @@ const hoshinoDock = document.getElementById('hoshino-dock');
 const hoshinoRig = document.getElementById('hoshino-rig');
 const hoshinoSprite = document.getElementById('hoshino-sprite');
 const speechBubble = document.getElementById('speech-bubble');
+const speechText = document.getElementById('speech-text');
 const autoReactEl = document.getElementById('auto-react');
 const zzzIndicator = document.getElementById('zzz-indicator');
 
@@ -168,7 +320,7 @@ function spawnGiantSilhouette() {
 
   const tankW = tank.clientWidth || 700;
   const width = el.offsetWidth || 420;
-  const dir = Math.random() > 0.5 ? -1 : 1; // -1 hadap kiri (seperti L2D), 1 hadap kanan
+  const dir = Math.random() > 0.5 ? -1 : 1;
 
   state.giantWhale = {
     el,
@@ -186,7 +338,6 @@ function updateGiantSilhouette() {
   const tankW = tank.clientWidth;
   g.x += g.speed;
 
-  // Balik arah orientasi SVG (SVG default menghadap kiri)
   const scaleX = g.dir === -1 ? 1 : -1;
   g.el.style.transform = `translate3d(${g.x.toFixed(1)}px, 0, 0) scaleX(${scaleX})`;
 
@@ -197,7 +348,7 @@ function updateGiantSilhouette() {
 }
 
 /* =========================================================
-   3. FISIKA SEBARAN 4 VARIASI PAUS (ANTI-TUMPUK & ANTI-FLIP)
+   3. FISIKA SEBARAN 9 VARIASI PAUS (ANTI-TUMPUK & ANTI-FLIP)
    ========================================================= */
 function findLeastCrowdedY(tankH, whaleH, depthLayer) {
   const minY = 24;
@@ -205,7 +356,7 @@ function findLeastCrowdedY(tankH, whaleH, depthLayer) {
   let bestY = minY + Math.random() * (maxY - minY);
   let bestMinGap = -1;
 
-  for (let attempt = 0; attempt < 7; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const candidateY = minY + Math.random() * (maxY - minY);
     let minGap = Infinity;
     state.whales.forEach((other) => {
@@ -222,7 +373,7 @@ function findLeastCrowdedY(tankH, whaleH, depthLayer) {
 }
 
 function createWhale(type = 'cool', enterFromEdge = true) {
-  if (state.whales.length >= 8) return;
+  if (state.whales.length >= 9) return;
 
   const frontCount = state.whales.filter((w) => w.depth === 'front').length;
   const backCount = state.whales.filter((w) => w.depth === 'back').length;
@@ -375,13 +526,14 @@ function updateWhales(timestamp) {
 
       w.baseY = Math.max(24, Math.min(maxY - w.height, w.baseY + sepY));
 
+      // Pantulan dinding kaca: picu reaksi Hoshino saat paus mendekati kaca KIRI
       if (w.x <= 10 && w.dir === -1) {
         w.dir = 1;
-      } else if (w.x + w.width >= tankW - 10 && w.dir === 1) {
-        w.dir = -1;
         if (!state.isSleeping && state.autoReactCooldown === 0 && Math.random() > 0.45) {
           triggerAutoObserverReaction();
         }
+      } else if (w.x + w.width >= tankW - 10 && w.dir === 1) {
+        w.dir = -1;
       }
 
       const bobOffset = Math.sin(timestamp * w.bobFreq + w.phase) * w.bobAmp;
@@ -393,6 +545,7 @@ function updateWhales(timestamp) {
     w.inner.style.transform = `rotate(${tiltDeg.toFixed(1)}deg)`;
   });
 }
+
 /* =========================================================
    4. SISTEM PEMBERIAN MAKAN & REAKSI PENGAMAT HOSHINO
    ========================================================= */
@@ -525,9 +678,9 @@ function setHoshinoExpression(stateName, revertAfterMs = 0) {
   }
 }
 
-function showSpeech(text, durationMs = 3400) {
+function showSpeech(text, durationMs = 3600) {
   clearTimeout(state.speechTimer);
-  speechBubble.textContent = text;
+  speechText.textContent = text;
   speechBubble.classList.remove('hidden');
 
   state.speechTimer = setTimeout(() => {
@@ -573,7 +726,7 @@ hoshinoDock.addEventListener('pointerdown', (e) => {
   const randomQuote = HOSHINO_QUOTES[Math.floor(Math.random() * HOSHINO_QUOTES.length)];
 
   setHoshinoExpression(randomExpr, 2200);
-  showSpeech(randomQuote, 3400);
+  showSpeech(randomQuote, 3600);
   resetIdleTimer();
 });
 
@@ -582,7 +735,7 @@ hoshinoDock.addEventListener('pointerdown', (e) => {
    ========================================================= */
 function saveState() {
   localStorage.setItem(
-    'abydos_l2d_gallery_v1',
+    'abydos_l2d_gallery_v2',
     JSON.stringify({
       pelletCount: state.pelletCount,
       headpatCount: state.headpatCount,
@@ -592,7 +745,7 @@ function saveState() {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('abydos_l2d_gallery_v1'));
+    const saved = JSON.parse(localStorage.getItem('abydos_l2d_gallery_v2'));
     if (saved) {
       state.pelletCount = Number(saved.pelletCount) || 0;
       state.headpatCount = Number(saved.headpatCount) || 0;
@@ -603,13 +756,21 @@ function loadState() {
   headpatCountEl.textContent = state.headpatCount;
 }
 
+const WHALE_SPAWN_QUOTES = {
+  shiroko: 'Nn~ paus serigala abu-abu milik Shiroko ikut berenang masuk...',
+  ayane: 'Wah, paus berkacamata merah yang rajin kayak Ayane~',
+  serika: 'Uhe~ paus kucing twintail mirip Serika baru masuk, jangan galak-galak ya~',
+  nonomi: 'Paus pirang ceria mirip Nonomi datang~ suasananya langsung hangat!',
+  yume: 'Eh... paus mint transparan yang melayang lembut itu... Yume-senpai...?',
+};
+
 btnAddWhale.addEventListener('click', () => {
-  if (state.whales.length >= 8) {
-    showSpeech('Uhe~ udah penuh 8 paus di tangki nih, Sensei~');
+  if (state.whales.length >= 9) {
+    showSpeech('Uhe~ seluruh 9 paus Abydos udah kumpul semua di tangki, Sensei~');
     return;
   }
 
-  // Pilih varian paus yang jumlahnya paling sedikit agar semua 4 variasi muncul merata
+  // Pastikan seluruh 9 varian muncul merata satu per satu
   const counts = WHALE_TYPES.map((t) => ({
     type: t,
     count: state.whales.filter((w) => w.type === t).length,
@@ -619,7 +780,11 @@ btnAddWhale.addEventListener('click', () => {
 
   createWhale(nextType, true);
   triggerObserverLean();
-  showSpeech('Ada paus varian baru berenang masuk~ uhe~');
+
+  if (nextType === 'yume') {
+    setHoshinoExpression('uhe', 2400);
+  }
+  showSpeech(WHALE_SPAWN_QUOTES[nextType] || 'Ada paus varian baru berenang masuk~ uhe~');
   resetIdleTimer();
 });
 
@@ -654,7 +819,6 @@ btnSummonGiant.addEventListener('click', () => {
   resetIdleTimer();
 });
 
-// Aliran Gelembung Mikro L2D dari beberapa titik ventilasi bawah
 const BUBBLE_VENTS = [14, 38, 64, 86];
 
 function spawnMicroBubbleStream() {
@@ -694,7 +858,7 @@ function init() {
   loadState();
   initMarineSnow();
 
-  // Mulai dengan 3 variasi paus berbeda + siluet raksasa di latar belakang
+  // Mulai dengan 3 variasi awal + siluet raksasa di latar belakang
   createWhale('cool', false);
   createWhale('smol', false);
   createWhale('pink', false);
