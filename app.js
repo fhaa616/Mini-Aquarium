@@ -10,10 +10,10 @@ const HOSHINO_SPRITES = {
 };
 
 const HOSHINO_QUOTES = [
-  'Uhe~ pausnya gemoy banget ya, Sensei...',
-  'Atsui yo~ untung duduk di depan akuarium adem...',
+  'Uhe~ pausnya berenang santai banget di balik kaca...',
+  'Atsui yo~ untung duduk di pos observasi adem...',
   'Jangan dipaksain terus ngodingnya, istirahat bentar~',
-  'Paus yang pakai kacamata itu santai banget mukanya~ uhe~',
+  'Paus kacamata itu santai banget mukanya~ uhe~',
   'Kalau ngantuk tinggal merem aja kayak paus-paus ini...',
   'Makasih udah kasih makan pausnya, Sensei~',
 ];
@@ -73,13 +73,16 @@ const WHALE_SVGS = {
 // Referensi DOM
 const aquariumFrame = document.getElementById('aquarium-frame');
 const tank = document.getElementById('tank');
-const whalesLayer = document.getElementById('whales-layer');
+const whalesBackLayer = document.getElementById('whales-back-layer');
+const whalesFrontLayer = document.getElementById('whales-front-layer');
 const effectsLayer = document.getElementById('effects-layer');
 const bubblesLayer = document.getElementById('bubbles-layer');
 
 const hoshinoDock = document.getElementById('hoshino-dock');
+const hoshinoRig = document.getElementById('hoshino-rig');
 const hoshinoSprite = document.getElementById('hoshino-sprite');
 const speechBubble = document.getElementById('speech-bubble');
+const autoReactEl = document.getElementById('auto-react');
 const zzzIndicator = document.getElementById('zzz-indicator');
 
 const pelletCountEl = document.getElementById('pellet-count');
@@ -102,49 +105,97 @@ const state = {
   idleTimer: null,
   speechTimer: null,
   expressionTimer: null,
+  watchTimer: null,
+  autoReactCooldown: 0,
   dashTimer: 0,
 };
 
 /* =========================================================
-   2. ENGINE BERENANG PAUS (ANTI-BUG ROTASI)
+   2. FISIKA SEBARAN PAUS NATURAL (Z-DEPTH & SEPARATION)
    ========================================================= */
-function createWhale(type = 'cool') {
+function findLeastCrowdedY(tankH, whaleH, depthLayer) {
+  const minY = 26;
+  const maxY = Math.max(70, tankH - whaleH - 52);
+  let bestY = minY + Math.random() * (maxY - minY);
+  let bestMinGap = -1;
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const candidateY = minY + Math.random() * (maxY - minY);
+    let minGap = Infinity;
+    state.whales.forEach((other) => {
+      if (other.depth === depthLayer) {
+        minGap = Math.min(minGap, Math.abs(other.baseY - candidateY));
+      }
+    });
+    if (minGap > bestMinGap) {
+      bestMinGap = minGap;
+      bestY = candidateY;
+    }
+  }
+  return bestY;
+}
+
+function createWhale(type = 'cool', enterFromEdge = true) {
   if (state.whales.length >= 8) return;
 
+  // Seimbangkan lapisan depan & belakang agar punya ruang 3D
+  const frontCount = state.whales.filter((w) => w.depth === 'front').length;
+  const backCount = state.whales.filter((w) => w.depth === 'back').length;
+  const depth = frontCount <= backCount ? 'front' : 'back';
+
   const wrapper = document.createElement('div');
-  wrapper.className = 'whale-wrapper';
+  wrapper.className = `whale-wrapper layer-${depth}`;
 
   const inner = document.createElement('div');
   inner.className = 'whale-inner';
   inner.innerHTML = WHALE_SVGS[type];
   wrapper.appendChild(inner);
-  whalesLayer.appendChild(wrapper);
+
+  if (depth === 'back') {
+    whalesBackLayer.appendChild(wrapper);
+  } else {
+    whalesFrontLayer.appendChild(wrapper);
+  }
 
   const tankW = tank.clientWidth || 600;
-  const tankH = tank.clientHeight || 360;
-  const width = inner.offsetWidth || (type === 'cool' ? 140 : 100);
-  const height = inner.offsetHeight || 80;
+  const tankH = tank.clientHeight || 340;
+  const width = inner.offsetWidth || (type === 'cool' ? 130 : 95);
+  const height = inner.offsetHeight || 75;
 
   const dir = Math.random() > 0.5 ? 1 : -1;
+  const startY = findLeastCrowdedY(tankH, height, depth);
+
+  // Masuk perlahan dari luar layar kiri/kanan saat ditambahkan
+  let startX;
+  if (enterFromEdge) {
+    startX = dir === 1 ? -width * 0.85 : tankW - width * 0.15;
+  } else {
+    startX = Math.random() * Math.max(40, tankW - width - 30) + 15;
+  }
+
+  const depthSpeedFactor = depth === 'back' ? 0.78 : 1;
+  const baseSpeed = ((type === 'cool' ? 0.52 : 0.78) + Math.random() * 0.35) * depthSpeedFactor;
+
   const whale = {
     id: Date.now() + Math.random(),
     type,
+    depth,
     wrapper,
     inner,
     width,
     height,
-    x: Math.random() * Math.max(40, tankW - width - 20) + 10,
-    baseY: Math.random() * Math.max(60, tankH - height - 110) + 35,
-    y: 80,
+    x: startX,
+    baseY: startY,
+    y: startY,
     dir,
-    speed: (type === 'cool' ? 0.65 : 0.95) + Math.random() * 0.45,
+    speed: baseSpeed,
     phase: Math.random() * Math.PI * 2,
-    bobAmp: 6 + Math.random() * 6,
-    bobFreq: 0.0018 + Math.random() * 0.001,
+    bobAmp: (depth === 'back' ? 4 : 6) + Math.random() * 4,
+    bobFreq: 0.0015 + Math.random() * 0.0008,
+    hoverTimer: 0,
     targetPellet: null,
   };
 
-  whale.y = whale.baseY;
   state.whales.push(whale);
   whaleCountEl.textContent = state.whales.length;
 }
@@ -152,17 +203,37 @@ function createWhale(type = 'cool') {
 function updateWhales(timestamp) {
   const tankW = tank.clientWidth;
   const tankH = tank.clientHeight;
-  const maxY = Math.max(60, tankH - 55);
-  const speedMultiplier = state.dashTimer > 0 ? 2.8 : 1;
+  const maxY = Math.max(60, tankH - 50);
+  const speedMultiplier = state.dashTimer > 0 ? 2.6 : 1;
   if (state.dashTimer > 0) state.dashTimer -= 1;
+  if (state.autoReactCooldown > 0) state.autoReactCooldown -= 1;
 
-  state.whales.forEach((w) => {
-    // Refresh dimensi responsif
+  state.whales.forEach((w, idx) => {
     w.width = w.inner.offsetWidth || w.width;
     w.height = w.inner.offsetHeight || w.height;
     let tiltDeg = 0;
 
-    // Cek pelet terdekat yang belum diklaim paus lain
+    // 1. Soft Separation agar paus tidak saling menumpuk
+    let sepX = 0;
+    let sepY = 0;
+    for (let j = 0; j < state.whales.length; j++) {
+      if (idx === j) continue;
+      const other = state.whales[j];
+      if (other.depth !== w.depth) continue;
+
+      const dx = (w.x + w.width / 2) - (other.x + other.width / 2);
+      const dy = (w.y + w.height / 2) - (other.y + other.height / 2);
+      const dist = Math.hypot(dx, dy);
+      const minComfortDist = (w.width + other.width) * 0.45;
+
+      if (dist > 0 && dist < minComfortDist) {
+        const push = (minComfortDist - dist) / minComfortDist;
+        sepX += (dx / dist) * push * 0.45;
+        sepY += (dy / dist) * push * 0.55;
+      }
+    }
+
+    // 2. Cari pelet terdekat
     if (!w.targetPellet || !state.pellets.includes(w.targetPellet)) {
       w.targetPellet = null;
       let nearest = null;
@@ -183,11 +254,12 @@ function updateWhales(timestamp) {
       if (nearest) {
         nearest.claimedBy = w.id;
         w.targetPellet = nearest;
+        w.hoverTimer = 0;
       }
     }
 
     if (w.targetPellet) {
-      // Mode Chasing Pelet
+      // Mode Mengejar Pelet
       const p = w.targetPellet;
       const cx = w.x + w.width / 2;
       const cy = w.y + w.height / 2;
@@ -199,42 +271,73 @@ function updateWhales(timestamp) {
         w.dir = dx >= 0 ? 1 : -1;
       }
 
-      if (dist > 26) {
-        const chaseSpeed = w.speed * 1.75 * speedMultiplier;
+      if (dist > 24) {
+        const chaseSpeed = w.speed * 1.85 * speedMultiplier;
         w.x += (dx / dist) * chaseSpeed;
         w.y += (dy / dist) * chaseSpeed;
         w.baseY = w.y;
-        // Kemiringan dibatasi -8 sampai 8 derajat (anti-vertikal)
         const rawTilt = (dy / dist) * 8 * w.dir;
         tiltDeg = Math.max(-8, Math.min(8, rawTilt));
       } else {
         eatPellet(w, p);
       }
     } else {
-      // Mode Berenang Santai Otonom
-      w.x += w.dir * w.speed * speedMultiplier;
+      // Mode Jelajah Santai + Jeda Hover Natural
+      if (w.hoverTimer > 0) {
+        w.hoverTimer -= 1;
+      } else {
+        if (Math.random() < 0.0022 && state.dashTimer === 0) {
+          w.hoverTimer = 70 + Math.floor(Math.random() * 90);
+        }
+        w.x += w.dir * w.speed * speedMultiplier + sepX;
+      }
 
-      if (w.x <= 8) {
-        w.x = 8;
+      w.baseY = Math.max(26, Math.min(maxY - w.height, w.baseY + sepY));
+
+      // Pantulan halus di dinding kiri & kanan kaca
+      if (w.x <= 10 && w.dir === -1) {
         w.dir = 1;
-      } else if (w.x + w.width >= tankW - 8) {
-        w.x = Math.max(8, tankW - w.width - 8);
+      } else if (w.x + w.width >= tankW - 10 && w.dir === 1) {
         w.dir = -1;
+        // Reaksi otomatis Hoshino saat paus berenang mendekati kaca dek observasi (kanan)
+        if (!state.isSleeping && state.autoReactCooldown === 0 && Math.random() > 0.45) {
+          triggerAutoObserverReaction();
+        }
       }
 
       const bobOffset = Math.sin(timestamp * w.bobFreq + w.phase) * w.bobAmp;
       w.y = Math.max(24, Math.min(maxY - w.height, w.baseY + bobOffset));
-      tiltDeg = Math.cos(timestamp * w.bobFreq + w.phase) * 3.5;
+      tiltDeg = Math.cos(timestamp * w.bobFreq + w.phase) * 3;
     }
 
-    // Pisahkan arah hadap (wrapper) dan kemiringan halus (inner)
     w.wrapper.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0) scaleX(${w.dir})`;
     w.inner.style.transform = `rotate(${tiltDeg.toFixed(1)}deg)`;
   });
 }
+
 /* =========================================================
-   3. SISTEM PEMBERIAN MAKAN INTERAKTIF & RIAK AIR
+   3. PEMBERIAN MAKAN, RIAK AIR & REAKSI PENGAMAT
    ========================================================= */
+function triggerObserverLean() {
+  clearTimeout(state.watchTimer);
+  hoshinoRig.classList.add('watching-pellet');
+  state.watchTimer = setTimeout(() => {
+    hoshinoRig.classList.remove('watching-pellet');
+  }, 1800);
+}
+
+function triggerAutoObserverReaction() {
+  state.autoReactCooldown = 360;
+  const icons = ['♪', '✦', '♥'];
+  autoReactEl.textContent = icons[Math.floor(Math.random() * icons.length)];
+  autoReactEl.classList.remove('hidden');
+  triggerObserverLean();
+
+  setTimeout(() => {
+    autoReactEl.classList.add('hidden');
+  }, 1200);
+}
+
 function createRipple(x, y) {
   const ripple = document.createElement('div');
   ripple.className = 'ripple';
@@ -272,12 +375,12 @@ function spawnPellet(x, y) {
 }
 
 function updatePellets() {
-  const sandSurfaceY = tank.clientHeight - 44;
+  const sandSurfaceY = tank.clientHeight - 36;
 
   for (let i = state.pellets.length - 1; i >= 0; i--) {
     const p = state.pellets[i];
     if (p.y < sandSurfaceY) {
-      p.y += 0.65;
+      p.y += 0.6;
       p.el.style.top = `${p.y.toFixed(1)}px`;
     } else {
       p.settledTime += 1;
@@ -297,14 +400,12 @@ function eatPellet(whale, pellet) {
   }
   whale.targetPellet = null;
 
-  // Animasi senang pada paus
   whale.inner.classList.remove('eating');
   void whale.inner.offsetWidth;
   whale.inner.classList.add('eating');
 
   spawnHeart(pellet.x, pellet.y - 10);
 
-  // Update skor & ekspresi Hoshino
   state.pelletCount += 1;
   pelletCountEl.textContent = state.pelletCount;
   saveState();
@@ -325,11 +426,13 @@ tank.addEventListener('pointerdown', (e) => {
   if (state.isSleeping) {
     wakeUpHoshino();
   } else {
+    triggerObserverLean();
     resetIdleTimer();
   }
 });
+
 /* =========================================================
-   4. INTERAKSI COMPANION TAKANASHI HOSHINO
+   4. INTERAKSI COMPANION HOSHINO (HEADPAT & AUTO-SLEEP)
    ========================================================= */
 function setHoshinoExpression(stateName, revertAfterMs = 0) {
   clearTimeout(state.expressionTimer);
@@ -368,7 +471,7 @@ function wakeUpHoshino() {
   state.isSleeping = false;
   zzzIndicator.classList.add('hidden');
   setHoshinoExpression('surprised', 1500);
-  showSpeech('Uwaa?! Eh, Sensei toh... ketiduran bentar aku~');
+  showSpeech('Uwaa?! Eh, Sensei toh... ketiduran di kursi pengamat~');
   resetIdleTimer();
 }
 
@@ -380,7 +483,6 @@ hoshinoDock.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // Animasi squishy headpat
   hoshinoDock.classList.remove('headpat');
   void hoshinoDock.offsetWidth;
   hoshinoDock.classList.add('headpat');
@@ -396,12 +498,13 @@ hoshinoDock.addEventListener('pointerdown', (e) => {
   showSpeech(randomQuote, 3200);
   resetIdleTimer();
 });
+
 /* =========================================================
-   5. PANEL KONTROL, AMBIENT BUBBLES & LOCALSTORAGE
+   5. PANEL KONTROL, GELEMBUNG & LOCALSTORAGE
    ========================================================= */
 function saveState() {
   localStorage.setItem(
-    'abydos_aquarium_v1',
+    'abydos_aquarium_v2',
     JSON.stringify({
       pelletCount: state.pelletCount,
       headpatCount: state.headpatCount,
@@ -412,15 +515,14 @@ function saveState() {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('abydos_aquarium_v1'));
+    const saved = JSON.parse(localStorage.getItem('abydos_aquarium_v2'));
     if (saved) {
       state.pelletCount = Number(saved.pelletCount) || 0;
       state.headpatCount = Number(saved.headpatCount) || 0;
       state.themeIndex = Number(saved.themeIndex) || 0;
     }
-  } catch (_) {
-    // Abaikan jika storage diblokir
-  }
+  } catch (_) {}
+
   pelletCountEl.textContent = state.pelletCount;
   headpatCountEl.textContent = state.headpatCount;
   applyTheme(state.themeIndex);
@@ -435,12 +537,17 @@ function applyTheme(idx) {
 
 btnAddWhale.addEventListener('click', () => {
   if (state.whales.length >= 8) {
-    showSpeech('Uhe~ akuariumnya udah penuh 8 paus nih, Sensei~');
+    showSpeech('Uhe~ tangkinya udah penuh 8 paus nih, Sensei~');
     return;
   }
-  const type = Math.random() > 0.45 ? 'cool' : 'smol';
-  createWhale(type);
-  showSpeech('Paus baru masuk~ makin rame deh akuariumnya!');
+  // Bergantian antara paus kacamata & paus kecil agar seimbang
+  const coolCount = state.whales.filter((w) => w.type === 'cool').length;
+  const smolCount = state.whales.filter((w) => w.type === 'smol').length;
+  const nextType = coolCount <= smolCount ? 'cool' : 'smol';
+
+  createWhale(nextType, true);
+  triggerObserverLean();
+  showSpeech('Ada paus baru berenang masuk~ uhe~');
   resetIdleTimer();
 });
 
@@ -449,8 +556,9 @@ btnTapGlass.addEventListener('click', () => {
   void aquariumFrame.offsetWidth;
   aquariumFrame.classList.add('shake');
 
-  state.dashTimer = 95;
+  state.dashTimer = 90;
   state.whales.forEach((w) => {
+    w.hoverTimer = 0;
     w.inner.classList.remove('dashing');
     void w.inner.offsetWidth;
     w.inner.classList.add('dashing');
@@ -476,11 +584,11 @@ btnTheme.addEventListener('click', () => {
 function spawnAmbientBubble() {
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
-  const size = 5 + Math.random() * 9;
+  const size = 4 + Math.random() * 8;
   bubble.style.width = `${size}px`;
   bubble.style.height = `${size}px`;
   bubble.style.left = `${8 + Math.random() * 84}%`;
-  bubble.style.animationDuration = `${3.5 + Math.random() * 3}s`;
+  bubble.style.animationDuration = `${3.8 + Math.random() * 3}s`;
 
   bubblesLayer.appendChild(bubble);
   bubble.addEventListener('animationend', () => bubble.remove());
@@ -494,9 +602,9 @@ function gameLoop(timestamp) {
 
 function init() {
   loadState();
-  createWhale('cool');
-  createWhale('smol');
-  setInterval(spawnAmbientBubble, 850);
+  createWhale('cool', false);
+  createWhale('smol', false);
+  setInterval(spawnAmbientBubble, 950);
   resetIdleTimer();
   requestAnimationFrame(gameLoop);
 }
