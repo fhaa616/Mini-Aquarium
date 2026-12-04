@@ -232,3 +232,99 @@ function updateWhales(timestamp) {
     w.inner.style.transform = `rotate(${tiltDeg.toFixed(1)}deg)`;
   });
 }
+/* =========================================================
+   3. SISTEM PEMBERIAN MAKAN INTERAKTIF & RIAK AIR
+   ========================================================= */
+function createRipple(x, y) {
+  const ripple = document.createElement('div');
+  ripple.className = 'ripple';
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  effectsLayer.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+function spawnHeart(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'heart-particle';
+  heart.textContent = '♥';
+  heart.style.left = `${x}px`;
+  heart.style.top = `${y}px`;
+  effectsLayer.appendChild(heart);
+  heart.addEventListener('animationend', () => heart.remove());
+}
+
+function spawnPellet(x, y) {
+  const el = document.createElement('div');
+  el.className = 'pellet';
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  effectsLayer.appendChild(el);
+
+  state.pellets.push({
+    id: Date.now() + Math.random(),
+    x,
+    y,
+    el,
+    claimedBy: null,
+    settledTime: 0,
+  });
+}
+
+function updatePellets() {
+  const sandSurfaceY = tank.clientHeight - 44;
+
+  for (let i = state.pellets.length - 1; i >= 0; i--) {
+    const p = state.pellets[i];
+    if (p.y < sandSurfaceY) {
+      p.y += 0.65;
+      p.el.style.top = `${p.y.toFixed(1)}px`;
+    } else {
+      p.settledTime += 1;
+      if (p.settledTime > 360) {
+        p.el.remove();
+        state.pellets.splice(i, 1);
+      }
+    }
+  }
+}
+
+function eatPellet(whale, pellet) {
+  const idx = state.pellets.indexOf(pellet);
+  if (idx !== -1) {
+    pellet.el.remove();
+    state.pellets.splice(idx, 1);
+  }
+  whale.targetPellet = null;
+
+  // Animasi senang pada paus
+  whale.inner.classList.remove('eating');
+  void whale.inner.offsetWidth;
+  whale.inner.classList.add('eating');
+
+  spawnHeart(pellet.x, pellet.y - 10);
+
+  // Update skor & ekspresi Hoshino
+  state.pelletCount += 1;
+  pelletCountEl.textContent = state.pelletCount;
+  saveState();
+
+  if (!state.isSleeping) {
+    setHoshinoExpression('happy', 1400);
+  }
+}
+
+tank.addEventListener('pointerdown', (e) => {
+  const rect = tank.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  createRipple(x, y);
+  spawnPellet(x, y);
+
+  if (state.isSleeping) {
+    wakeUpHoshino();
+  } else {
+    resetIdleTimer();
+  }
+});
