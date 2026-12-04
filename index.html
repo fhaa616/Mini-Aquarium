@@ -52,17 +52,48 @@
       </div>
     </header>
 
-    <!-- Stage Utama: Kaca Akuarium (100% Terbuka) + Dek Duduk Hoshino di Luar -->
+<!-- Stage Utama: Dek Observasi Hoshino (Kiri) + Kaca Akuarium (Kanan) -->
     <section class="l2d-stage">
+      <!-- Dek Observasi Hoshino di Sisi Kiri Luar Kaca -->
+      <aside class="observer-lounge" aria-label="Pos Pengamatan Takanashi Hoshino">
+        <div class="lounge-inner">
+          <div class="lounge-tag">OBSERVER // HOSHINO</div>
+
+          <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
+            <div id="auto-react" class="auto-react hidden">♪</div>
+            <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
+
+            <div class="sprite-frame">
+              <div id="hoshino-rig" class="hoshino-rig">
+                <img
+                  id="hoshino-sprite"
+                  src="./assets/Hoshino_00.png"
+                  alt="Takanashi Hoshino mengamati akuarium"
+                  draggable="false"
+                />
+              </div>
+            </div>
+
+            <div id="speech-bubble" class="speech-bubble">
+              <span class="speaker-name">Takanashi Hoshino</span>
+              <p id="speech-text">Uhe~ tenang banget suasananya di depan kaca akuarium...</p>
+            </div>
+          </div>
+
+          <div class="lounge-seat" aria-hidden="true">
+            <span class="seat-pad"></span>
+          </div>
+        </div>
+      </aside>
+
       <!-- Area Tangki Kaca Raksasa -->
       <div id="aquarium-frame" class="aquarium-frame" aria-label="Dinding Kaca Akuarium">
         <div id="tank" class="tank">
-          <!-- Cahaya Permukaan, Caustics & Pilar Kaca Galeri -->
           <div class="surface-glow"></div>
           <div class="water-caustics"></div>
           <div class="gallery-glass-mullions" aria-hidden="true"></div>
 
-          <!-- Lapisan 1: Siluet Paus Raksasa di Kejauhan (L2D Depth) -->
+          <!-- Lapisan 1: Siluet Paus Raksasa di Kejauhan -->
           <div id="silhouette-layer" class="layer"></div>
 
           <!-- Lapisan 2: Aliran Gelembung Mikro & Marine Snow -->
@@ -75,7 +106,7 @@
           <!-- Lapisan 4: Riak Air, Pelet & Partikel Hati -->
           <div id="effects-layer" class="layer"></div>
 
-          <!-- Dasar Lantai Kaca Galeri (Tanpa Pasir Kuning) -->
+          <!-- Lantai Dasar Kaca Galeri -->
           <div class="gallery-tank-floor" aria-hidden="true">
             <div class="floor-caustic-line"></div>
           </div>
@@ -83,32 +114,6 @@
           <div class="tap-guide">Tap air untuk memberi makan paus</div>
         </div>
       </div>
-
-      <!-- Dek Observasi Hoshino di Luar Kaca (Adaptif Desktop Kanan / Mobile Bawah) -->
-      <aside class="observer-lounge" aria-label="Pos Pengamatan Takanashi Hoshino">
-        <div class="lounge-inner">
-          <div class="lounge-tag">OBSERVER // HOSHINO</div>
-
-          <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
-            <div id="speech-bubble" class="speech-bubble hidden">Uhe~</div>
-            <div id="auto-react" class="auto-react hidden">♪</div>
-            <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
-
-            <div id="hoshino-rig" class="hoshino-rig">
-              <img
-                id="hoshino-sprite"
-                src="./assets/Hoshino_00.png"
-                alt="Takanashi Hoshino duduk mengamati akuarium"
-                draggable="false"
-              />
-            </div>
-          </div>
-
-          <div class="lounge-seat" aria-hidden="true">
-            <span class="seat-pad"></span>
-          </div>
-        </div>
-      </aside>
     </section>
 
     <!-- Panel Kontrol Taktil -->
