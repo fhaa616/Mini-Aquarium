@@ -653,12 +653,31 @@ function setHoshinoExpression(stateName, revertAfterMs = 0) {
   }
 }
 
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Dialog Hoshino diketik huruf per huruf
+function typeSpeech(text) {
+  clearInterval(state.typeTimer);
+  speechText.textContent = '';
+  if (REDUCED) { speechText.textContent = text; return; }
+  let i = 0;
+  speechBubble.classList.add('typing');
+  state.typeTimer = setInterval(() => {
+    i += 1;
+    speechText.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(state.typeTimer);
+      speechBubble.classList.remove('typing');
+    }
+  }, 28);
+}
+
 function showSpeech(text, durationMs = 3600) {
   if (!speechBubble) return;
   clearTimeout(state.speechTimer);
 
   if (speechText) {
-    speechText.textContent = text;
+    typeSpeech(text);
   } else {
     speechBubble.textContent = text;
   }
