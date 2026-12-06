@@ -1,111 +1,156 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ABYDOS // Marine Gallery L2D — Takanashi Hoshino</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <main class="gallery-shell">
-    <!-- Top HUD Bar Minimalis Ala Blue Archive -->
-    <header class="gallery-header">
-      <div class="brand-badge">
-        <span class="pulse-dot"></span>
-        <span>ABYDOS // AQUARIUM GALLERY</span>
-      </div>
-
-      <div class="stats-group">
-        <div class="stat-pill">
-          <span class="stat-label">PAKAN</span>
-          <strong id="pellet-count" class="stat-val">0</strong>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>ABYDOS // Marine Gallery L2D — Takanashi Hoshino</title>
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#050914" />
+  </head>
+  <body>
+    <main class="gallery-shell">
+      <!-- Top HUD Bar Minimalis Ala Blue Archive -->
+      <header class="gallery-header">
+        <div class="brand-badge">
+          <span class="pulse-dot"></span>
+          <span>ABYDOS // AQUARIUM GALLERY</span>
         </div>
-        <div class="stat-pill">
-          <span class="stat-label">HEADPAT</span>
-          <strong id="headpat-count" class="stat-val">0</strong>
-        </div>
-        <button id="btn-mute" class="icon-btn" type="button" aria-pressed="true" aria-label="Matikan suara">
-          <span class="icon">🔇</span>
-        </button>
-      </div>
-    </header>
 
-    <!-- Stage Utama: Dek Observasi Hoshino (Kiri) + Kaca Akuarium (Kanan) -->
-    <section class="l2d-stage">
-      <!-- Dek Observasi Hoshino di Sisi Kiri Luar Kaca -->
-      <aside class="observer-lounge" aria-label="Pos Pengamatan Takanashi Hoshino">
-        <div class="lounge-inner">
-          <div class="lounge-tag">OBSERVER // HOSHINO</div>
-
-          <div id="speech-bubble" class="speech-bubble">
-            <span class="speaker-name">Takanashi Hoshino</span>
-            <p id="speech-text">Uhe~ tenang banget suasananya di depan kaca akuarium...</p>
+        <div class="stats-group">
+          <div class="stat-pill">
+            <span class="stat-label">PAKAN</span>
+            <strong id="pellet-count" class="stat-val">0</strong>
           </div>
+          <div class="stat-pill">
+            <span class="stat-label">HEADPAT</span>
+            <strong id="headpat-count" class="stat-val">0</strong>
+          </div>
+          <button
+            id="btn-mute"
+            class="icon-btn"
+            type="button"
+            aria-pressed="true"
+            aria-label="Matikan suara"
+          >
+            <span class="icon">🔇</span>
+          </button>
+          <button
+            id="btn-night"
+            class="icon-btn"
+            type="button"
+            aria-pressed="false"
+            aria-label="Ganti ke mode malam"
+          >
+            ☀️
+          </button>
+        </div>
+      </header>
 
-          <div id="hoshino-dock" class="hoshino-dock" role="button" tabindex="0" aria-label="Headpat Takanashi Hoshino">
-            <div id="auto-react" class="auto-react hidden">♪</div>
-            <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
+      <!-- Stage Utama: Dek Observasi Hoshino (Kiri) + Kaca Akuarium (Kanan) -->
+      <section class="l2d-stage">
+        <!-- Dek Observasi Hoshino di Sisi Kiri Luar Kaca -->
+        <aside
+          class="observer-lounge"
+          aria-label="Pos Pengamatan Takanashi Hoshino"
+        >
+          <div class="lounge-inner">
+            <div class="lounge-tag">OBSERVER // HOSHINO</div>
 
-            <div class="sprite-frame">
-              <div id="hoshino-rig" class="hoshino-rig">
-                <img
-                  id="hoshino-sprite"
-                  src="./assets/Hoshino_00.png"
-                  alt="Takanashi Hoshino mengamati akuarium"
-                  draggable="false"
-                />
+            <div id="speech-bubble" class="speech-bubble">
+              <span class="speaker-name">Takanashi Hoshino</span>
+              <p id="speech-text">
+                Uhe~ tenang banget suasananya di depan kaca akuarium...
+              </p>
+            </div>
+
+            <div
+              id="hoshino-dock"
+              class="hoshino-dock"
+              role="button"
+              tabindex="0"
+              aria-label="Headpat Takanashi Hoshino"
+            >
+              <div id="auto-react" class="auto-react hidden">♪</div>
+              <div id="zzz-indicator" class="zzz-indicator hidden">Zzz...</div>
+
+              <div class="sprite-frame">
+                <div id="hoshino-rig" class="hoshino-rig">
+                  <img
+                    id="hoshino-sprite"
+                    src="./assets/Hoshino_00.png"
+                    alt="Takanashi Hoshino mengamati akuarium"
+                    draggable="false"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="lounge-seat" aria-hidden="true">
-            <span class="seat-pad"></span>
+            <div class="lounge-seat" aria-hidden="true">
+              <span class="seat-pad"></span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Area Tangki Kaca Raksasa -->
+        <div
+          id="aquarium-frame"
+          class="aquarium-frame"
+          aria-label="Dinding Kaca Akuarium"
+        >
+          <div id="tank" class="tank">
+            <div class="surface-glow"></div>
+            <div class="water-caustics"></div>
+            <div class="light-rays" aria-hidden="true"></div>
+            <div class="gallery-glass-mullions" aria-hidden="true"></div>
+
+            <!-- Lapisan 1: Siluet Paus Raksasa di Kejauhan -->
+            <div id="silhouette-layer" class="layer"></div>
+
+            <!-- Lapisan 2: Aliran Gelembung Mikro & Marine Snow -->
+            <div id="bubbles-layer" class="layer"></div>
+
+            <!-- Lapisan 3: Paus Berenang (Belakang & Depan) -->
+            <div id="whales-back-layer" class="layer"></div>
+            <div id="whales-front-layer" class="layer"></div>
+
+            <!-- Lapisan 4: Riak Air, Pelet & Partikel Hati -->
+            <div id="effects-layer" class="layer"></div>
+            <div
+              id="whale-tip"
+              class="whale-tip hidden"
+              aria-hidden="true"
+            ></div>
+            <div class="night-veil" aria-hidden="true"></div>
+            <div class="glass-sheen" aria-hidden="true"></div>
+
+            <!-- Lantai Dasar Kaca Galeri -->
+            <div class="gallery-tank-floor" aria-hidden="true">
+              <div class="floor-caustic-line"></div>
+            </div>
+
+            <div class="tap-guide">Tap air untuk memberi makan paus</div>
           </div>
         </div>
-      </aside>
+      </section>
 
-      <!-- Area Tangki Kaca Raksasa -->
-      <div id="aquarium-frame" class="aquarium-frame" aria-label="Dinding Kaca Akuarium">
-        <div id="tank" class="tank">
-          <div class="surface-glow"></div>
-          <div class="water-caustics"></div>
-          <div class="gallery-glass-mullions" aria-hidden="true"></div>
+      <!-- Panel Kontrol Taktil -->
+      <footer class="control-deck">
+        <button id="btn-tap-glass" class="tactical-btn btn-pink" type="button">
+          <span>Ketuk Kaca</span>
+        </button>
+        <button
+          id="btn-summon-giant"
+          class="tactical-btn btn-deep"
+          type="button"
+        >
+          <span>Panggil Siluet Raksasa</span>
+        </button>
+      </footer>
+    </main>
 
-          <!-- Lapisan 1: Siluet Paus Raksasa di Kejauhan -->
-          <div id="silhouette-layer" class="layer"></div>
-
-          <!-- Lapisan 2: Aliran Gelembung Mikro & Marine Snow -->
-          <div id="bubbles-layer" class="layer"></div>
-
-          <!-- Lapisan 3: Paus Berenang (Belakang & Depan) -->
-          <div id="whales-back-layer" class="layer"></div>
-          <div id="whales-front-layer" class="layer"></div>
-
-          <!-- Lapisan 4: Riak Air, Pelet & Partikel Hati -->
-          <div id="effects-layer" class="layer"></div>
-          <div id="whale-tip" class="whale-tip hidden" aria-hidden="true"></div>
-
-          <!-- Lantai Dasar Kaca Galeri -->
-          <div class="gallery-tank-floor" aria-hidden="true">
-            <div class="floor-caustic-line"></div>
-          </div>
-
-          <div class="tap-guide">Tap air untuk memberi makan paus</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Panel Kontrol Taktil -->
-    <footer class="control-deck">
-      <button id="btn-tap-glass" class="tactical-btn btn-pink" type="button">
-        <span>Ketuk Kaca</span>
-      </button>
-      <button id="btn-summon-giant" class="tactical-btn btn-deep" type="button">
-        <span>Panggil Siluet Raksasa</span>
-      </button>
-    </footer>
-  </main>
-
-  <script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>
