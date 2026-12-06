@@ -386,6 +386,7 @@ function createFixedWhale(type, laneRatio, depth) {
     baseY: startY,
     y: startY,
     dir,
+    flip: dir,
     speed: baseSpeed,
     phase: Math.random() * Math.PI * 2,
     bobAmp: (depth === 'back' ? 4 : 6) + Math.random() * 4,
@@ -499,9 +500,11 @@ function updateWhales(timestamp) {
       const bobOffset = Math.sin(timestamp * w.bobFreq + w.phase) * w.bobAmp;
       w.y = Math.max(22, Math.min(maxY - w.height, w.baseY + bobOffset));
       tiltDeg = Math.cos(timestamp * w.bobFreq + w.phase) * 3;
+      if (Math.random() < 0.0012) spawnWhaleBubbles(w);
     }
 
-    w.wrapper.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0) scaleX(${w.dir})`;
+    w.flip += (w.dir - w.flip) * 0.14; // berbalik badan halus
+    w.wrapper.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0) scaleX(${w.flip.toFixed(3)})`;
     w.inner.style.transform = `rotate(${tiltDeg.toFixed(1)}deg)`;
   });
 }
@@ -551,6 +554,7 @@ function spawnHeart(x, y) {
 
 function spawnPellet(x, y) {
   sfx.splash();
+  if (tapGuide) tapGuide.classList.add('gone');
   const el = document.createElement('div');
   el.className = 'pellet';
   el.style.left = `${x}px`;
@@ -602,7 +606,7 @@ function eatPellet(whale, pellet) {
 
   state.pelletCount += 1;
   if (pelletCountEl) pelletCountEl.textContent = state.pelletCount;
-  saveState();
+  bump(pelletCountEl);
 
   if (!state.isSleeping) {
     setHoshinoExpression('happy', 1400);
@@ -699,7 +703,7 @@ if (hoshinoDock) {
 
     state.headpatCount += 1;
     if (headpatCountEl) headpatCountEl.textContent = state.headpatCount;
-    saveState();
+    bump(headpatCountEl);
     sfx.pat();
 
     const randomExpr = Math.random() > 0.35 ? 'happy' : 'uhe';
@@ -712,31 +716,8 @@ if (hoshinoDock) {
 }
 
 /* =========================================================
-   6. KONTROL GALERI, ALIRAN GELEMBUNG MIKRO & LOCALSTORAGE
+   6. KONTROL GALERI & ALIRAN GELEMBUNG MIKRO
    ========================================================= */
-function saveState() {
-  localStorage.setItem(
-    'abydos_l2d_gallery_v2',
-    JSON.stringify({
-      pelletCount: state.pelletCount,
-      headpatCount: state.headpatCount,
-    })
-  );
-}
-
-function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('abydos_l2d_gallery_v2'));
-    if (saved) {
-      state.pelletCount = Number(saved.pelletCount) || 0;
-      state.headpatCount = Number(saved.headpatCount) || 0;
-    }
-  } catch (_) {}
-
-  if (pelletCountEl) pelletCountEl.textContent = state.pelletCount;
-  if (headpatCountEl) headpatCountEl.textContent = state.headpatCount;
-}
-
 if (btnTapGlass) {
   btnTapGlass.addEventListener('click', () => {
     sfx.tap();
@@ -807,10 +788,22 @@ function initMarineSnow() {
   }
 }
 
+const STEP_MS = 1000 / 60;
+let lastFrame = 0;
+let accumulator = 0;
+
 function gameLoop(timestamp) {
-  updateGiantSilhouette();
-  updateWhales(timestamp);
-  updatePellets();
+  if (!lastFrame) lastFrame = timestamp;
+  accumulator += Math.min(timestamp - lastFrame, 100); // batas setelah tab di-background
+  lastFrame = timestamp;
+
+  // Logika selalu 60 langkah/detik, berapa pun refresh rate layarnya
+  while (accumulator >= STEP_MS) {
+    updateGiantSilhouette();
+    updateWhales(timestamp);
+    updatePellets();
+    accumulator -= STEP_MS;
+  }
   updateParallax();
   requestAnimationFrame(gameLoop);
 }
@@ -826,7 +819,10 @@ const localFiles = {};
 Object.entries(LOCAL_AUDIO).forEach(([key, src]) => {
   const a = new Audio(src);
   a.preload = 'auto';
-  a.addEventListener('canplaythrough', () => { localFiles[key] = a; }, { once: true });
+  a.addEventListener('canplaythrough', () => {
+    localFiles[key] = a;
+    if (key === 'bgm') sfx.adoptBgmFile(); // beralih dari pad sintesis kalau audio sudah terlanjur mulai
+  }, { once: true });
   a.addEventListener('error', () => { localFiles[key] = false; }, { once: true });
   a.load();
 });
@@ -834,7 +830,7 @@ Object.entries(LOCAL_AUDIO).forEach(([key, src]) => {
 const sfx = (() => {
   let ctx = null, master = null, noiseBuf = null, bgmStarted = false;
   let bgmFilter = null, bgmGain = null, padOscs = [], wasSleeping = false, step = 0;
-  let muted = localStorage.getItem('abydos_muted') === '1';
+  let muted = false;
 
   // Fmaj7 -> Em7 -> Dm7 -> Cmaj7: turun pelan, terasa mengantuk
   const CHORDS = [
@@ -983,10 +979,28 @@ const sfx = (() => {
     },
     toggle() {
       muted = !muted;
-      localStorage.setItem('abydos_muted', muted ? '1' : '0');
       if (localFiles.bgm) localFiles.bgm.muted = muted;
       if (!muted) this.unlock();
       if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.08);
+    },
+    adoptBgmFile() {
+      if (!bgmStarted || !localFiles.bgm) return;
+      if (bgmGain) { // redam pad sintesis lalu hentikan
+        bgmGain.gain.setTargetAtTime(0, ctx.currentTime, 0.6);
+        padOscs.forEach((o) => o.stop(ctx.currentTime + 3));
+        padOscs = [];
+        bgmFilter = null;
+        bgmGain = null;
+      }
+      const a = localFiles.bgm;
+      a.loop = true;
+      a.volume = state.isSleeping ? 0.15 : 0.35;
+      a.muted = muted;
+      if (!muted && !document.hidden) a.play().catch(() => {});
+    },
+    chime(up) { // dipakai saat ganti mode siang/malam
+      bell(up ? 659.25 : 392, 0.03);
+      bell(up ? 880 : 329.63, 0.025, 0.15);
     },
     isMuted: () => muted,
     bubble(vol = 0.04) {
@@ -1165,10 +1179,77 @@ function onWhalePoke(w) {
 }
 
 /* =========================================================
+   10. POLISH: MODE MALAM, GELEMBUNG PAUS, HUD, KEYBOARD
+   ========================================================= */
+const tapGuide = document.querySelector('.tap-guide');
+const btnNight = document.getElementById('btn-night');
+let night = false;
+
+function bump(el) {
+  if (!el) return;
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+function renderNight() {
+  if (aquariumFrame) aquariumFrame.classList.toggle('night', night);
+  if (!btnNight) return;
+  btnNight.textContent = night ? '🌙' : '☀️';
+  btnNight.setAttribute('aria-pressed', String(night));
+  btnNight.setAttribute('aria-label', night ? 'Ganti ke mode siang' : 'Ganti ke mode malam');
+}
+
+if (btnNight) {
+  btnNight.addEventListener('click', () => {
+    night = !night;
+    renderNight();
+    sfx.chime(!night);
+    if (state.isSleeping) {
+      wakeUpHoshino();
+    } else {
+      setHoshinoExpression('happy', 1600);
+      showSpeech(night
+        ? 'Uhe~ mode malam... plankton bercahayanya cantik banget, Sensei~'
+        : 'Pagi lagi ya~ airnya jadi terang hangat lagi~');
+      resetIdleTimer();
+    }
+  });
+}
+
+// Gelembung kecil keluar dari "mulut" paus yang sedang santai
+function spawnWhaleBubbles(w) {
+  if (!bubblesLayer || document.hidden || state.isSleeping) return;
+  if (bubblesLayer.childElementCount > 70) return; // batas partikel (hemat HP)
+  const n = 2 + Math.floor(Math.random() * 2);
+  const hx = w.x + (w.dir === 1 ? w.width * 0.82 : w.width * 0.18);
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div');
+    const size = 3 + Math.random() * 4;
+    b.className = 'whale-bubble';
+    b.style.width = `${size}px`;
+    b.style.height = `${size}px`;
+    b.style.left = `${hx + (Math.random() - 0.5) * 8}px`;
+    b.style.top = `${w.y + w.height * 0.42}px`;
+    b.style.animationDelay = `${i * 140}ms`;
+    bubblesLayer.appendChild(b);
+    b.addEventListener('animationend', () => b.remove());
+  }
+}
+
+// Hoshino bisa di-headpat lewat keyboard (Enter / Spasi)
+if (hoshinoDock) {
+  hoshinoDock.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    hoshinoDock.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  });
+}
+
+/* =========================================================
    INIT
    ========================================================= */
 function init() {
-  loadState();
   initMarineSnow();
 
   // Sebar seluruh 9 paus tetap Abydos ke jalur ketinggian terpisah agar tidak bertumpuk
@@ -1179,6 +1260,7 @@ function init() {
   });
 
   renderMute();
+  renderNight();
   Object.values(HOSHINO_SPRITES).forEach((s) => { new Image().src = s; }); // preload agar swap ekspresi mulus
   state.whales.forEach((w) => {
     w.inner.addEventListener('pointerdown', (e) => { e.stopPropagation(); onWhalePoke(w); });
